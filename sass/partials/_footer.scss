@@ -1,0 +1,22 @@
+.footer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 14px clamp(16px, 2.083vw, 40px);
+  font-size: clamp(11px, 0.9vw, 14px);
+  line-height: 1.2;
+
+  &__logo {
+    width: 54px;
+    justify-self: center;
+  }
+
+  &__project,
+  &__author {
+    transform: translateY(3px);
+  }
+
+  &__author {
+    text-align: right;
+  }
+}

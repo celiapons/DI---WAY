@@ -1,0 +1,534 @@
+// TIPOGRAFÍA DI-WAY
+
+.diway-glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+
+  font-family: var(--font-glyph, "DI-WAY"), sans-serif;
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1;
+  white-space: nowrap;
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+
+// EDITOR INDIVIDUAL
+
+.track-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+
+
+  // DESPLEGABLES SUPERPUESTOS
+
+  &__top {
+    position: relative;
+    z-index: 25;
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 2fr)
+      repeat(2, minmax(0, 1fr));
+
+    align-items: start;
+    gap: 0.9rem;
+    padding-right: 3.8rem;
+  }
+
+  &__panel {
+    position: relative;
+    min-width: 0;
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.9rem 1rem;
+
+      border: var(--control-border);
+      border-radius: 0.65rem;
+      background-color: var(--color-white);
+
+      list-style: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: var(--font-bold);
+      line-height: 1.2;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: "";
+        width: 0.55rem;
+        height: 0.55rem;
+        flex-shrink: 0;
+
+        border-top: var(--control-border);
+        border-right: var(--control-border);
+
+        transform: rotate(45deg);
+        transition: transform 0.2s ease;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-black);
+        outline-offset: 2px;
+      }
+    }
+
+    &[open] {
+
+      summary {
+        border-radius: 0.65rem 0.65rem 0 0;
+        border-bottom-color: transparent;
+
+        &::after {
+          transform: rotate(135deg);
+        }
+      }
+    }
+  }
+
+  &__panel-content {
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 0;
+
+    width: 100%;
+    max-height: min(38rem, 63svh);
+    padding: 0 1rem 1.15rem;
+
+    border: var(--control-border);
+    border-top: 0;
+    border-radius: 0 0 0.65rem 0.65rem;
+
+    background-color: var(--color-white);
+
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      display: block;
+      flex-shrink: 0;
+      height: 1px;
+      margin-bottom: 0.75rem;
+      background-color: rgba(18, 16, 16, 0.22);
+    }
+
+    p {
+      font-size: 0.95rem;
+      line-height: 1.3;
+    }
+
+
+    // PANEL DE ACORDES SIN DESPLAZAMIENTO INTERNO
+
+    &:has(> .track-editor__chords) {
+      display: flex;
+      flex-direction: column;
+
+      height: var(--chord-panel-space, 63svh);
+      min-height: 15rem;
+      max-height: none;
+
+      overflow: hidden;
+
+      > p {
+        flex-shrink: 0;
+      }
+    }
+  }
+
+
+  // INSTRUCCIONES DE USO
+
+  &__guide-section {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+
+    border-top: 1px solid rgba(18, 16, 16, 0.22);
+
+    h3 {
+      margin-bottom: 0.45rem;
+      font-size: 1.05rem;
+      font-weight: var(--font-bold);
+      line-height: 1.2;
+    }
+  }
+
+  &__keys {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  &__key-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+
+    width: max-content;
+    min-height: 2rem;
+    padding: 0.3rem 0.5rem;
+
+    border: 1px solid var(--color-black);
+    border-radius: 0.3rem;
+
+    background-color: var(--color-white);
+    color: var(--color-black);
+
+    font-size: 1rem;
+    line-height: 1;
+    white-space: nowrap;
+
+    .diway-glyph {
+      font-size: 1.25rem;
+    }
+  }
+
+  &__hint {
+    margin-top: 0.65rem;
+  }
+
+
+  // TARJETAS DE ACORDES
+
+  &__chords {
+    display: grid;
+
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+    grid-template-rows:
+      repeat(3, minmax(0, 1fr));
+
+    flex: 1;
+    min-height: 0;
+
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+
+  &__chord {
+    display: grid;
+
+    grid-template-rows:
+      auto
+      minmax(0, 1fr);
+
+    gap: 0.4rem;
+
+    min-width: 0;
+    min-height: 0;
+    padding: 0.4rem;
+
+    border: 1px solid rgba(18, 16, 16, 0.6);
+    border-radius: 0.25rem;
+
+    background-color: var(--color-white);
+
+    &:nth-child(6) {
+      grid-column: 1;
+    }
+  }
+
+  &__chord-name {
+    font-size: 0.85rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  &__chord-score {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    grid-template-rows:
+      repeat(8, minmax(0, 1fr));
+
+    align-items: center;
+    justify-items: center;
+
+    min-width: 0;
+    min-height: 0;
+
+    box-shadow:
+      inset 0 1px rgba(18, 16, 16, 0.45);
+
+    background-image: linear-gradient(
+      to bottom,
+      transparent calc(100% - 1px),
+      rgba(18, 16, 16, 0.45) 0
+    );
+
+    background-size: 100% 12.5%;
+
+    .diway-glyph {
+      grid-column: 1;
+      grid-row: var(--note-row);
+
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+
+      min-width: 0;
+      min-height: 0;
+
+      aspect-ratio: 1;
+    }
+  }
+
+
+  // MODIFICADORES
+
+  &__modifiers {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+
+  &__modifier {
+    min-height: 2.5rem;
+    padding: 0.45rem 0.65rem;
+
+    border: var(--control-border);
+
+    background-color: var(--color-white);
+    color: var(--color-black);
+
+    font-size: 1.05rem;
+
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    .diway-glyph {
+      font-size: 1.6rem;
+    }
+
+    &[aria-pressed="true"],
+    &:active:not(:disabled) {
+      background-color: var(--color-black);
+      color: var(--color-white);
+    }
+
+    &:disabled {
+      opacity: 1;
+      color: var(--color-black);
+      background-color: var(--color-white);
+      cursor: not-allowed;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-black);
+      outline-offset: 2px;
+    }
+  }
+
+
+  // AJUSTES INDIVIDUALES
+
+  &__settings {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__title {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  &__controls {
+    display: grid;
+
+    grid-template-columns:
+      max-content
+      max-content
+      repeat(2, minmax(0, 1fr))
+      max-content;
+
+    align-items: stretch;
+    padding-bottom: 1.2rem;
+
+    border-bottom: 1px solid rgba(18, 16, 16, 0.22);
+  }
+
+  &__control-group {
+    display: grid;
+
+    grid-template-rows:
+      auto
+      2.4rem;
+
+    align-items: center;
+    align-content: start;
+
+    gap: 0.55rem;
+
+    min-width: 0;
+    padding: 0.3rem 1.15rem;
+
+    &:not(:first-child) {
+      border-left: 1px solid rgba(18, 16, 16, 0.22);
+    }
+
+    &:first-child {
+      padding-left: 0;
+    }
+
+    &:last-child {
+      padding-right: 0;
+    }
+
+    label,
+    .track-editor__label {
+      font-size: 0.9rem;
+      font-weight: var(--font-bold);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+
+      accent-color: var(--color-black);
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .instrument-select {
+    width: 5.5rem;
+
+    &__button {
+      min-height: 2.2rem;
+      gap: 0.3rem;
+      padding-inline: 0.45rem;
+    }
+
+    &__menu {
+      width: max-content;
+      min-width: 100%;
+    }
+  }
+
+  &__color-field {
+    width: 6rem;
+    height: 1.4rem;
+  }
+
+  &__staff {
+    cursor: text;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    &__panel summary::after,
+    &__modifier {
+      transition: none;
+    }
+  }
+}
+
+
+// NOTAS DE LAS PARTITURAS
+
+.diway-notes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.diway-note {
+  position: absolute;
+
+  top: var(--note-y);
+  left: var(--note-x);
+
+  width: var(--note-width);
+  height: calc(100% / var(--rows));
+
+  min-width: 0;
+  min-height: 0;
+
+  display: grid;
+  place-items: stretch;
+
+  padding: 0;
+  border: 0;
+
+  background-color: transparent;
+  color: var(--track-color);
+
+  .diway-glyph {
+    width: 100%;
+    height: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    aspect-ratio: auto;
+
+    pointer-events: none;
+  }
+
+
+  // NOTAS SELECCIONABLES Y ARRASTRABLES
+
+  &--editable {
+    pointer-events: auto;
+
+    cursor: grab;
+
+    touch-action: none;
+    user-select: none;
+
+    &[aria-pressed="true"],
+    &:focus-visible {
+      z-index: 2;
+
+      .diway-glyph {
+        outline: 1px dashed var(--color-black);
+        outline-offset: 3px;
+      }
+    }
+
+    &.is-dragging {
+      z-index: 3;
+      cursor: grabbing;
+    }
+  }
+}

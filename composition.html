@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DI-WAY — Composition Tool</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo_di_way.svg">
+  <link rel="stylesheet" href="assets/css/main.css">
+
+  <script type="module" src="app/composition.js"></script>
+</head>
+
+<body class="tool-page">
+
+  <header class="header">
+
+    <a class="header__logo" href="index.html">
+      <img src="assets/icons/logo_di_way.svg" alt="DI-WAY">
+    </a>
+
+    <nav class="header__nav" aria-label="Main navigation">
+      <a class="header__link" href="archive.html">Music Archive</a>
+      <a class="header__link" href="composition.html" aria-current="page">Di–Way Tool</a>
+      <a class="header__link" href="index.html">About Project</a>
+    </nav>
+
+  </header>
+
+  <main class="tool">
+
+    <section class="tool__hero">
+
+      <div class="tool__hero-title">
+        <h1>DI — WAY<br>Composition Tool</h1>
+      </div>
+
+      <div class="tool__hero-divider" aria-hidden="true"></div>
+
+      <div class="tool__hero-text">
+        <p>Compose graphic music by arranging notes on multiple tracks. Each track has its own sound and color.</p>
+      </div>
+
+    </section>
+
+    <section class="tool__topbar" aria-label="Composition controls">
+
+      <div class="tool__topbar-left">
+
+        <button class="tool__icon-button js-open-project-settings" type="button" aria-label="Open project settings">
+
+          <svg class="tool__settings-icon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">
+            <path d="M10 2H14L15 5L18 6L21 5L23 9L20.5 11V13L23 15L21 19L18 18L15 19L14 22H10L9 19L6 18L3 19L1 15L3.5 13V11L1 9L3 5L6 6L9 5Z M15.5 12A3.5 3.5 0 1 0 8.5 12A3.5 3.5 0 1 0 15.5 12Z"/>
+          </svg>
+
+        </button>
+
+        <div class="tool__transport">
+
+          <button class="tool__icon-button" id="composition-play" type="button" aria-label="Play">
+
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M5 3L21 12L5 21Z"/>
+            </svg>
+
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" hidden>
+              <path d="M5 3H10V21H5ZM14 3H19V21H14Z"/>
+            </svg>
+
+          </button>
+
+          <button class="tool__icon-button" id="composition-stop" type="button" aria-label="Stop and return to start">
+
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <rect x="4" y="4" width="16" height="16" rx="1"/>
+            </svg>
+
+          </button>
+
+        </div>
+
+        <button class="tool__select-button" id="tempo-button" type="button" aria-label="Tempo"></button>
+
+        <button class="tool__select-button" id="time-signature-button" type="button" aria-label="Time signature"></button>
+
+      </div>
+
+      <button class="tool__artwork-button" type="button">
+        See the Artwork <span aria-hidden="true">✎</span>
+      </button>
+
+    </section>
+
+    <section class="tool__layout">
+
+      <aside class="tool-sidebar" aria-label="Track list">
+
+        <div class="tool-sidebar__head">
+
+          <h2>Tracks</h2>
+
+          <button class="tool-sidebar__add" type="button">
+
+            <svg class="tool-sidebar__add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <path d="M12 4V20M4 12H20"/>
+            </svg>
+
+            Add Track
+
+          </button>
+
+        </div>
+
+        <div class="tool-sidebar__tracks"></div>
+
+      </aside>
+
+      <section class="tool-board" aria-label="Composition grid">
+
+        <div class="tool-board__viewport">
+
+          <div class="tool-board__scroll" tabindex="0" aria-label="Scrollable composition grid">
+
+            <div class="tool-board__timeline">
+
+              <div class="tool-board__inner">
+
+                <div class="tool-board__staffs"></div>
+
+                <div class="tool-board__measure-labels" aria-hidden="true"></div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="tool-board__playhead" aria-hidden="true"></div>
+
+        </div>
+
+      </section>
+
+    </section>
+
+  </main>
+
+  <footer class="footer">
+
+    <p class="footer__project">Di–Way Project</p>
+
+    <a class="footer__logo" href="index.html">
+      <img src="assets/icons/logo_di_way.svg" alt="DI-WAY">
+    </a>
+
+    <p class="footer__author">Celia Pons Rico</p>
+
+  </footer>
+
+
+  <!-- PLANTILLA DE LAS PISTAS -->
+
+  <template id="track-template">
+
+    <article class="track-card">
+
+      <div class="track-card__header">
+
+        <h3></h3>
+
+        <div class="instrument-select"></div>
+
+        <button class="track-card__action track-card__remove js-remove-track" type="button">
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M6 6L18 18M18 6L6 18"/>
+          </svg>
+
+        </button>
+
+      </div>
+
+      <div class="track-card__control">
+        <label class="track-card__label">Volume</label>
+        <input class="track-card__range" type="range" min="0" max="100">
+      </div>
+
+      <div class="track-card__bottom">
+
+        <div class="track-card__color">
+
+          <span class="track-card__label">Color</span>
+
+          <label class="track-card__color-field">
+            <span class="track-card__swatch" aria-hidden="true"></span>
+            <input class="track-card__color-input" type="color">
+          </label>
+
+        </div>
+
+        <div class="track-card__actions">
+
+          <button class="track-card__action js-open-track-editor" type="button">✎</button>
+
+          <button class="track-card__action js-loop-toggle" type="button" aria-pressed="false">↻</button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </template>
+
+
+  <!-- AJUSTES DEL PROYECTO -->
+
+  <div class="tool-modal" id="project-settings-modal" hidden>
+
+    <div class="tool-modal__overlay js-close-modal"></div>
+
+    <div class="tool-modal__dialog tool-modal__dialog--settings" role="dialog" aria-modal="true" aria-labelledby="project-settings-title" tabindex="-1">
+
+      <button class="tool-modal__close tool-modal__close--settings js-close-modal" type="button" aria-label="Close settings">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M5 5L19 19M19 5L5 19"/>
+        </svg>
+
+      </button>
+
+      <div class="project-settings">
+
+        <h2 id="project-settings-title">Project Settings</h2>
+
+        <div class="project-settings__field">
+          <label for="project-name">Project Name</label>
+          <input id="project-name" type="text" placeholder="Untitled composition">
+        </div>
+
+        <div class="project-settings__field">
+          <label for="project-author">Author</label>
+          <input id="project-author" type="text" placeholder="Author name">
+        </div>
+
+        <div class="project-settings__field">
+          <label for="project-description">Project Description</label>
+          <textarea id="project-description" rows="4" placeholder="Add a short description of your composition..."></textarea>
+        </div>
+
+        <div class="project-settings__toggle">
+
+          <div>
+            <h3>Auto Save</h3>
+            <p id="autosave-status" aria-live="polite">Automatically save changes while you work.</p>
+          </div>
+
+          <label class="project-settings__switch">
+            <input id="project-autosave" type="checkbox" aria-label="Auto Save" role="switch" checked>
+            <span aria-hidden="true"></span>
+          </label>
+
+        </div>
+
+        <div class="project-settings__reset">
+
+          <div>
+            <h3>Reset Project</h3>
+            <p>Clear the current project and start a new composition.</p>
+          </div>
+
+          <button id="reset-project" type="button">Reset Project</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- EDITOR INDIVIDUAL -->
+
+  <div class="tool-modal" id="track-editor-modal" hidden>
+
+    <div class="tool-modal__overlay js-close-modal"></div>
+
+    <div class="tool-modal__dialog tool-modal__dialog--editor" role="dialog" aria-modal="true" aria-labelledby="editor-title" tabindex="-1">
+
+      <button class="tool-modal__close js-close-modal" type="button" aria-label="Close track editor">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <path d="M5 5L19 19M19 5L5 19"/>
+        </svg>
+
+      </button>
+
+      <div class="track-editor">
+
+        <div class="track-editor__top">
+
+
+          <!-- INSTRUCCIONES DE USO -->
+
+          <details class="track-editor__panel">
+
+            <summary>How to Use the Composition Tool</summary>
+
+            <div class="track-editor__panel-content">
+
+              <p>In DI-WAY, composing music works like writing with a typeface. Use your keyboard to type notes as glyphs and arrange them to build the musical and visual composition at the same time.</p>
+
+              <section class="track-editor__guide-section">
+
+                <h3>Melodic Notes (A-G)</h3>
+
+                <p>Type the letters <strong>A-G</strong> to write melodic notes following American musical notation.</p>
+
+                <div class="track-editor__keys">
+
+                  <div class="track-editor__key-row">
+
+                    <span class="track-editor__key">
+                      A = La
+                      <span class="diway-glyph" aria-hidden="true">A</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      B = Si
+                      <span class="diway-glyph" aria-hidden="true">B</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      C = Do
+                      <span class="diway-glyph" aria-hidden="true">C</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      D = Re
+                      <span class="diway-glyph" aria-hidden="true">D</span>
+                    </span>
+
+                  </div>
+
+                  <div class="track-editor__key-row">
+
+                    <span class="track-editor__key">
+                      E = Mi
+                      <span class="diway-glyph" aria-hidden="true">E</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      F = Fa
+                      <span class="diway-glyph" aria-hidden="true">F</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      G = Sol
+                      <span class="diway-glyph" aria-hidden="true">G</span>
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <p class="track-editor__hint">Use <strong>Shift + C</strong> for high C.</p>
+
+              </section>
+
+              <section class="track-editor__guide-section">
+
+                <h3>Drums / Percussion (1-5)</h3>
+
+                <p>Type the number keys <strong>1-5</strong> to write drum and percussion sounds.</p>
+
+                <div class="track-editor__keys">
+
+                  <div class="track-editor__key-row">
+
+                    <span class="track-editor__key">
+                      1 = Tom
+                      <span class="diway-glyph" aria-hidden="true">1</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      2 = Snare
+                      <span class="diway-glyph" aria-hidden="true">2</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      3 = Kick
+                      <span class="diway-glyph" aria-hidden="true">3</span>
+                    </span>
+
+                  </div>
+
+                  <div class="track-editor__key-row">
+
+                    <span class="track-editor__key">
+                      4 = Hi-Hat
+                      <span class="diway-glyph" aria-hidden="true">4</span>
+                    </span>
+
+                    <span class="track-editor__key">
+                      5 = Crash
+                      <span class="diway-glyph" aria-hidden="true">5</span>
+                    </span>
+
+                  </div>
+
+                </div>
+
+              </section>
+
+            </div>
+
+          </details>
+
+
+          <!-- ACORDES -->
+
+          <details class="track-editor__panel">
+
+            <summary>Chords</summary>
+
+            <div class="track-editor__panel-content">
+
+              <p>Open to see how chords are built and which notes they contain.</p>
+
+              <div class="track-editor__chords">
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">C Major</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="C, E, G">
+
+                    <span class="diway-glyph" style="--note-row: 4" aria-hidden="true">G</span>
+                    <span class="diway-glyph" style="--note-row: 6" aria-hidden="true">E</span>
+                    <span class="diway-glyph" style="--note-row: 8" aria-hidden="true">C</span>
+
+                  </div>
+
+                </div>
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">D Minor</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="D, F, A">
+
+                    <span class="diway-glyph" style="--note-row: 3" aria-hidden="true">A</span>
+                    <span class="diway-glyph" style="--note-row: 5" aria-hidden="true">F</span>
+                    <span class="diway-glyph" style="--note-row: 7" aria-hidden="true">D</span>
+
+                  </div>
+
+                </div>
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">E Minor</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="E, G, B">
+
+                    <span class="diway-glyph" style="--note-row: 2" aria-hidden="true">B</span>
+                    <span class="diway-glyph" style="--note-row: 4" aria-hidden="true">G</span>
+                    <span class="diway-glyph" style="--note-row: 6" aria-hidden="true">E</span>
+
+                  </div>
+
+                </div>
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">F Major</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="F, A, high C">
+
+                    <span class="diway-glyph" style="--note-row: 1" aria-hidden="true">C</span>
+                    <span class="diway-glyph" style="--note-row: 3" aria-hidden="true">A</span>
+                    <span class="diway-glyph" style="--note-row: 5" aria-hidden="true">F</span>
+
+                  </div>
+
+                </div>
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">G Major</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="G, B, D">
+
+                    <span class="diway-glyph" style="--note-row: 2" aria-hidden="true">B</span>
+                    <span class="diway-glyph" style="--note-row: 4" aria-hidden="true">G</span>
+                    <span class="diway-glyph" style="--note-row: 7" aria-hidden="true">D</span>
+
+                  </div>
+
+                </div>
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">B Dim.</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="B, D, F">
+
+                    <span class="diway-glyph" style="--note-row: 2" aria-hidden="true">B</span>
+                    <span class="diway-glyph" style="--note-row: 5" aria-hidden="true">F</span>
+                    <span class="diway-glyph" style="--note-row: 7" aria-hidden="true">D</span>
+
+                  </div>
+
+                </div>
+
+                <div class="track-editor__chord">
+
+                  <span class="track-editor__chord-name">A Minor</span>
+
+                  <div class="track-editor__chord-score" role="img" aria-label="A, C, E">
+
+                    <span class="diway-glyph" style="--note-row: 3" aria-hidden="true">A</span>
+                    <span class="diway-glyph" style="--note-row: 6" aria-hidden="true">E</span>
+                    <span class="diway-glyph" style="--note-row: 8" aria-hidden="true">C</span>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </details>
+
+
+          <!-- MODIFICADORES -->
+
+          <details class="track-editor__panel">
+
+            <summary>Modifiers</summary>
+
+            <div class="track-editor__panel-content">
+
+              <p>Select a note first, then choose a modifier to change its pitch.</p>
+
+              <div class="track-editor__modifiers">
+
+                <button class="track-editor__key track-editor__modifier" type="button" data-modifier="1" aria-pressed="false" disabled>
+
+                  Sharp =
+
+                  <span class="diway-glyph" data-accidental="1" aria-hidden="true">C</span>
+
+                </button>
+
+                <button class="track-editor__key track-editor__modifier" type="button" data-modifier="-1" aria-pressed="false" disabled>
+
+                  Flat =
+
+                  <span class="diway-glyph" data-accidental="-1" aria-hidden="true">C</span>
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </details>
+
+        </div>
+
+
+        <!-- AJUSTES INDIVIDUALES -->
+
+        <div class="track-editor__settings">
+
+          <h2 class="track-editor__title" id="editor-title">Track Settings</h2>
+
+          <div class="track-editor__controls">
+
+            <div class="track-editor__control-group">
+
+              <label for="editor-instrument">Instrument</label>
+
+              <div class="instrument-select" id="editor-instrument-control"></div>
+
+            </div>
+
+            <div class="track-editor__control-group">
+
+              <span class="track-editor__label">Preview</span>
+
+              <div class="tool__transport track-editor__transport">
+
+                <button class="tool__icon-button" id="editor-play" type="button" aria-label="Play">
+
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <path d="M5 3L21 12L5 21Z"/>
+                  </svg>
+
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" hidden>
+                    <path d="M5 3H10V21H5ZM14 3H19V21H14Z"/>
+                  </svg>
+
+                </button>
+
+                <button class="tool__icon-button" id="editor-stop" type="button" aria-label="Stop and return to start">
+
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                    <rect x="4" y="4" width="16" height="16" rx="1"/>
+                  </svg>
+
+                </button>
+
+              </div>
+
+            </div>
+
+            <div class="track-editor__control-group">
+              <label for="editor-volume">Volume</label>
+              <input id="editor-volume" type="range" min="0" max="100">
+            </div>
+
+            <div class="track-editor__control-group">
+              <label for="editor-duration">Note duration</label>
+              <input id="editor-duration" type="range" min="0" max="100" step="0.5">
+            </div>
+
+            <div class="track-editor__control-group">
+
+              <label for="editor-color">Track color</label>
+
+              <label class="track-editor__color-field">
+                <span class="track-editor__swatch" aria-hidden="true"></span>
+                <input id="editor-color" class="track-editor__color-input" type="color">
+              </label>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- PARTITURA INDIVIDUAL -->
+
+        <section class="tool-board track-editor__grid" aria-label="Individual track score">
+
+          <div class="tool-board__viewport">
+
+            <div class="tool-board__scroll" tabindex="0" aria-label="Editable track score">
+
+              <div class="tool-board__timeline">
+
+                <div class="tool-board__inner">
+
+                  <div class="tool-board__staffs">
+
+                    <div class="track-editor__staff tool-board__staff tool-board__staff--8"></div>
+
+                  </div>
+
+                  <div class="tool-board__measure-labels" aria-hidden="true"></div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="tool-board__playhead" aria-hidden="true"></div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

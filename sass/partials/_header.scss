@@ -1,0 +1,44 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+ padding: 20px clamp(14px, 1.7vw, 32px);
+
+&__logo {
+  width: 60px;
+  flex-shrink: 0;
+}
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 62.3%;
+  }
+
+  &__link {
+    position: relative;
+    font-size: clamp(14px, 1.1vw, 18px);
+    font-weight: var(--font-bold);
+    line-height: 1.2;
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background-color: var(--color-black);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
+
+    &:hover::after,
+    &:focus-visible::after,
+    &[aria-current="page"]::after {
+      transform: scaleX(1);
+    }
+  }
+}
