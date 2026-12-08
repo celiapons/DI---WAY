@@ -182,8 +182,19 @@
       </div>
 
       <div class="track-card__control">
+
         <label class="track-card__label">Volume</label>
-        <input class="track-card__range" type="range" min="0" max="100">
+
+        <input class="track-card__range track-card__volume" type="range" min="0" max="100">
+
+      </div>
+
+      <div class="track-card__control">
+
+        <label class="track-card__label">Note duration</label>
+
+        <input class="track-card__range track-card__duration" type="range" min="0" max="100" step="0.5">
+
       </div>
 
       <div class="track-card__bottom">
@@ -203,7 +214,29 @@
 
           <button class="track-card__action js-open-track-editor" type="button">✎</button>
 
-          <button class="track-card__action js-loop-toggle" type="button" aria-pressed="false">↻</button>
+          <button class="track-card__action js-loop-toggle" type="button" aria-pressed="false" title="Toggle loop">
+
+  <svg class="track-card__loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+
+    <path
+      d="M16.66 6.34 A8 8 0 1 0 19 12"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.8"
+      stroke-linecap="round"
+    />
+
+    <path
+      d="M19 7.8 L23 13.5 H15 Z"
+      fill="currentColor"
+      stroke="currentColor"
+      stroke-width="0.5"
+      stroke-linejoin="round"
+    />
+
+  </svg>
+
+</button>
 
         </div>
 
@@ -361,11 +394,14 @@
                       <span class="diway-glyph" aria-hidden="true">G</span>
                     </span>
 
+                    <span class="track-editor__key">
+                      Shift + C = High C
+                      <span class="diway-glyph" aria-hidden="true">C</span>
+                    </span>
+
                   </div>
 
                 </div>
-
-                <p class="track-editor__hint">Use <strong>Shift + C</strong> for high C.</p>
 
               </section>
 

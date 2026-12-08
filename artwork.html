@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>DI-WAY — Poster detail</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo_di_way.svg">
+  <link rel="stylesheet" href="assets/css/main.css">
+
+  <script type="module" src="app/artwork.js"></script>
+</head>
+
+<body class="tool-page">
+
+  <header class="header">
+
+    <a class="header__logo" href="index.html">
+      <img src="assets/icons/logo_di_way.svg" alt="DI-WAY">
+    </a>
+
+    <nav class="header__nav" aria-label="Main navigation">
+      <a class="header__link" href="archive.html">Music Archive</a>
+      <a class="header__link" id="artwork-nav" href="composition.html" aria-current="page">Di–Way Tool</a>
+      <a class="header__link" href="index.html">About Project</a>
+    </nav>
+
+  </header>
+
+  <main class="artwork">
+
+
+    <!-- COLUMNA IZQUIERDA -->
+
+    <aside class="artwork__sidebar">
+
+      <div class="artwork__intro">
+
+        <h1>DI — WAY<br>Poster detail</h1>
+
+        <p>View the generated poster in detail. Switch between two layout versions, compare the visual result, and export the final design.</p>
+
+      </div>
+
+
+      <!-- REPRODUCTOR MUSICAL -->
+
+      <section class="artwork__player" aria-label="Composition player">
+
+        <div class="artwork__transport">
+
+          <button class="artwork__button artwork__button--icon" id="artwork-play" type="button" aria-label="Play">
+
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M5 3L21 12L5 21Z"/>
+            </svg>
+
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+              <path d="M5 3H10V21H5ZM14 3H19V21H14Z"/>
+            </svg>
+
+          </button>
+
+          <button class="artwork__button artwork__button--icon" id="artwork-stop" type="button" aria-label="Stop">
+
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="1"/>
+            </svg>
+
+          </button>
+
+          <button class="artwork__button artwork__button--icon" id="artwork-capture" type="button" aria-label="Capture poster" title="Capture current poster (PNG)">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7H7L9 4H15L17 7H21V20H3Z"/>
+              <circle cx="12" cy="13" r="3.5"/>
+            </svg>
+
+          </button>
+
+          <span id="artwork-time">0:00 / 0:00</span>
+
+        </div>
+
+        <input id="artwork-progress" type="range" min="0" max="64" step="0.01" value="0" aria-label="Playback position">
+
+      </section>
+
+
+      <!-- PARTITURAS Y CONTROLES DE LOS TRACKS -->
+
+      <section class="artwork__tracks" id="artwork-tracks" aria-label="Composition tracks"></section>
+
+
+      <!-- COLOR DE FONDO DEL CARTEL -->
+
+      <div class="artwork__background">
+
+        <label for="artwork-background">Background color</label>
+
+        <input id="artwork-background" type="color" value="#121010">
+
+      </div>
+
+      <p class="artwork__status" id="artwork-status" role="status"></p>
+
+    </aside>
+
+
+    <!-- COLUMNA DERECHA -->
+
+    <section class="artwork__workspace" aria-label="Poster preview">
+
+      <div class="artwork__toolbar">
+
+
+        <!-- SELECTOR DE LAYOUT -->
+
+        <div class="artwork__layouts" role="group" aria-label="Poster layout">
+
+          <button class="artwork__button" type="button" data-layout="A" aria-pressed="true">
+            Layout A
+          </button>
+
+          <button class="artwork__button" type="button" data-layout="B" aria-pressed="false">
+            Layout B
+          </button>
+
+        </div>
+
+
+        <!-- NAVEGACIÓN Y EXPORTACIÓN -->
+
+        <div class="artwork__actions">
+
+          <a class="artwork__button artwork__button--back" id="artwork-back" href="composition.html">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12H3M10 5L3 12L10 19"/>
+            </svg>
+
+            Back to composition tool
+
+          </a>
+
+          <button class="artwork__button artwork__button--primary" id="artwork-export" type="button" title="Export A4 poster (SVG)">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3V16M6 10L12 16L18 10M5 21H19"/>
+            </svg>
+
+            Export
+
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- CARTEL GENERATIVO -->
+
+      <div class="artwork__stage">
+
+        <div class="artwork__poster-wrap">
+
+          <button class="artwork__button artwork__button--icon artwork__zoom-button" id="artwork-zoom" type="button" aria-label="Enlarge poster">
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.5"/>
+              <path d="M15 15L21 21M7 10H13M10 7V13"/>
+            </svg>
+
+          </button>
+
+          <svg class="artwork__poster" id="artwork-poster" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" role="img" aria-label="Generated A4 poster">
+
+            <g id="artwork-scene"></g>
+
+          </svg>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- AMPLIACIÓN DEL CARTEL -->
+
+  <dialog class="artwork__zoom" id="artwork-dialog" aria-label="Enlarged poster">
+
+    <div class="artwork__zoom-inner">
+
+      <button class="artwork__button artwork__button--icon artwork__zoom-close" id="artwork-close" type="button" aria-label="Close enlarged poster">
+
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10" cy="10" r="6.5"/>
+          <path d="M15 15L21 21M7 10H13"/>
+        </svg>
+
+      </button>
+
+      <svg class="artwork__poster artwork__poster--large" viewBox="0 0 210 297" role="img" aria-label="Enlarged generated poster">
+
+        <use href="#artwork-scene"/>
+
+      </svg>
+
+    </div>
+
+  </dialog>
+
+
+  <!-- FOOTER -->
+
+  <footer class="footer">
+
+    <p class="footer__project">Di–Way Project</p>
+
+    <a class="footer__logo" href="index.html">
+      <img src="assets/icons/logo_di_way.svg" alt="DI-WAY">
+    </a>
+
+    <p class="footer__author">Celia Pons Rico</p>
+
+  </footer>
+
+</body>
+</html>

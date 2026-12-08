@@ -1,364 +1,481 @@
+import { createAudioPlayer } from "./audio.js";
+import * as exampleData from "./examples.js";
+
+
+// SELECCIÓN DE EJEMPLOS
+
+const examples = exampleData.examples || [];
+
+const requestedExample =
+  new URLSearchParams(window.location.search).get("example");
+
+export const activeExample =
+  requestedExample === "off"
+    ? null
+    : requestedExample
+      ? examples.find(example => example.id === requestedExample) || null
+      : examples[0] || null;
+
+
 // CONFIGURACIÓN MUSICAL
 
-const tempo = 120;
-const beatsPerMeasure = 4;
-const beatUnit = 4;
-const measureCount = 16;
+export const tempo = activeExample?.tempo ?? 120;
+export const beatsPerMeasure = activeExample?.beatsPerMeasure ?? 4;
 
-export const totalBeats = measureCount * beatsPerMeasure;
+export const initialMeasureCount =
+  activeExample?.measureCount ?? 16;
 
-const millisecondsPerBeat = 60000 / tempo;
+export let measureCount = initialMeasureCount;
+export let totalBeats = measureCount * beatsPerMeasure;
+
+const secondsPerBeat = 60 / tempo;
+const extensionMeasures = 4;
+const epsilon = 0.000001;
+
+const clamp = (value, min, max) =>
+  Math.max(min, Math.min(max, value));
 
 
-// REPRODUCTOR MUSICAL REUTILIZABLE
+// LONGITUD DINÁMICA DE LA COMPOSICIÓN
 
-function createTransport(board, playButton, stopButton) {
+export function setMeasureCount(count) {
+  if (!Number.isFinite(count)) return false;
 
-  const boardScroll = board.querySelector(".tool-board__scroll");
-  const boardInner = board.querySelector(".tool-board__inner");
-  const measureLabels = board.querySelector(".tool-board__measure-labels");
+  const nextCount = Math.max(
+    initialMeasureCount,
+    Math.ceil(count)
+  );
 
-  const [playIcon, pauseIcon] = playButton.querySelectorAll("svg");
+  if (nextCount === measureCount) return false;
 
-  let trackCount = 0;
+  measureCount = nextCount;
+  totalBeats = measureCount * beatsPerMeasure;
+
+  document.dispatchEvent(
+    new Event("diway:scorelength")
+  );
+
+  return true;
+}
+
+export function ensureScoreLength(endBeat) {
+  if (!Number.isFinite(endBeat)) return false;
+
+  // Ampliar cuando se alcanza el último compás.
+
+  if (endBeat < totalBeats - beatsPerMeasure + epsilon) {
+    return false;
+  }
+
+  const requiredMeasures =
+    Math.ceil(endBeat / beatsPerMeasure) + 1;
+
+  return setMeasureCount(
+    Math.max(
+      measureCount + extensionMeasures,
+      requiredMeasures
+    )
+  );
+}
+
+
+// FILAS DE LAS PARTITURAS
+
+export function updateStaff(staff, track) {
+  const drums = track.instrument === "Drums";
+
+  staff.classList.toggle("tool-board__staff--5", drums);
+  staff.classList.toggle("tool-board__staff--8", !drums);
+}
+
+
+// REPRODUCTOR
+
+function createTransport(board, playButton, stopButton, getTracks) {
+
+  const scroll = board.querySelector(".tool-board__scroll");
+  const inner = board.querySelector(".tool-board__inner");
+
+  const measureLabels =
+    board.querySelector(".tool-board__measure-labels");
+
+  const [playIcon, pauseIcon] =
+    playButton.querySelectorAll("svg");
+
+  const audio = createAudioPlayer();
+
+  let trackCount = 1;
   let isPlaying = false;
-  let positionBeats = 0;
-  let playbackStartTime = 0;
-  let animationFrame = 0;
+  let isLoading = false;
 
+  let positionBeats = 0;
   let scoreWidth = 0;
   let renderedScroll = 0;
 
+  let animationFrame = 0;
+  let requestId = 0;
 
-  // Configuración de los compases
 
-  board.style.setProperty("--measure-count", measureCount);
+  // NUMERACIÓN DE LOS COMPASES
 
-  for (let i = 1; i <= measureCount; i++) {
+  function renderMeasures() {
+    const labels = document.createDocumentFragment();
 
-    const label = document.createElement("span");
+    for (let measure = 1; measure <= measureCount; measure++) {
+      const label = document.createElement("span");
 
-    label.textContent = i;
+      label.textContent = measure;
 
-    measureLabels.append(label);
+      labels.append(label);
+    }
+
+    measureLabels.replaceChildren(labels);
+
+    board.style.setProperty(
+      "--measure-count",
+      measureCount
+    );
   }
 
 
-  // Posición visual
+  // BOTONES DE REPRODUCCIÓN
 
-  function renderPlaybackPosition() {
+  function updateButtons() {
+    const active = isPlaying || isLoading;
 
-    if (!scoreWidth) return;
+    playIcon.hidden = active;
+    pauseIcon.hidden = !active;
 
-    boardScroll.scrollLeft =
-      positionBeats / totalBeats * scoreWidth;
+    playButton.classList.toggle("is-playing", active);
 
-    renderedScroll = boardScroll.scrollLeft;
-  }
-
-
-  function updateScoreWidth() {
-
-    scoreWidth = boardInner.getBoundingClientRect().width;
-
-    renderPlaybackPosition();
-  }
-
-
-  // Estado del botón Play / Pause
-
-  function updatePlaybackButton() {
-
-    playIcon.toggleAttribute("hidden", isPlaying);
-    pauseIcon.toggleAttribute("hidden", !isPlaying);
-
-    playButton.classList.toggle("is-playing", isPlaying);
+    playButton.disabled = trackCount === 0;
+    stopButton.disabled = trackCount === 0;
 
     playButton.setAttribute(
       "aria-label",
-      isPlaying ? "Pause" : "Play"
+      isLoading ? "Cancel loading" : isPlaying ? "Pause" : "Play"
     );
+
+    playButton.setAttribute("aria-pressed", String(active));
+    playButton.setAttribute("aria-busy", String(isLoading));
+
+    playButton.title = isLoading
+      ? "Loading audio..."
+      : isPlaying ? "Pause" : "Play";
   }
 
 
-  // Reloj musical
+  // POSICIÓN VISUAL DE LA PARTITURA
 
-  function getPlaybackBeat(now) {
+  function renderPosition() {
+    if (!scoreWidth) return;
 
-    const elapsedTime = now - playbackStartTime;
+    scroll.scrollLeft =
+      positionBeats / totalBeats * scoreWidth;
 
-    return Math.min(
-      totalBeats,
-      Math.max(0, elapsedTime / millisecondsPerBeat)
-    );
+    renderedScroll = scroll.scrollLeft;
+  }
+
+  function refresh() {
+    const width = inner.getBoundingClientRect().width;
+
+    if (!width) return;
+
+    scoreWidth = width;
+
+    if (isPlaying) {
+      positionBeats = clamp(
+        audio.getBeat(),
+        0,
+        totalBeats
+      );
+    }
+
+    renderPosition();
   }
 
 
-  function animatePlayback(now) {
+  // ANIMACIÓN SINCRONIZADA CON EL AUDIO
 
+  function animate() {
     if (!isPlaying) return;
 
-    positionBeats = getPlaybackBeat(now);
+    positionBeats = clamp(
+      audio.getBeat(),
+      0,
+      totalBeats
+    );
 
-    renderPlaybackPosition();
+    renderPosition();
 
     if (positionBeats >= totalBeats) {
-
-      haltPlayback();
-
+      pause();
       return;
     }
 
-    animationFrame = requestAnimationFrame(animatePlayback);
+    animationFrame = requestAnimationFrame(animate);
   }
 
 
-  // Play
+  // CANCELAR LA REPRODUCCIÓN
 
-  function play() {
-
-    if (!trackCount || isPlaying) return;
-
-    updateScoreWidth();
-
-    if (!scoreWidth) return;
-
-    if (positionBeats >= totalBeats) {
-
-      positionBeats = 0;
-
-      renderPlaybackPosition();
-    }
-
-    playbackStartTime =
-      performance.now() - positionBeats * millisecondsPerBeat;
-
-    isPlaying = true;
-
-    updatePlaybackButton();
-
-    animationFrame = requestAnimationFrame(animatePlayback);
-  }
-
-
-  // Pause
-
-  function pause() {
-
-    if (!isPlaying) return;
-
-    positionBeats = getPlaybackBeat(performance.now());
-
-    haltPlayback();
-
-    renderPlaybackPosition();
-  }
-
-
-  function haltPlayback() {
+  function cancelPlayback() {
+    requestId++;
 
     isPlaying = false;
+    isLoading = false;
 
     cancelAnimationFrame(animationFrame);
-
     animationFrame = 0;
 
-    updatePlaybackButton();
+    audio.stop();
+    updateButtons();
   }
 
+  function pause() {
+    if (isPlaying) {
+      positionBeats = clamp(
+        audio.getBeat(),
+        0,
+        totalBeats
+      );
+    }
 
-  // Stop
+    cancelPlayback();
+    renderPosition();
+  }
 
   function stop() {
-
-    haltPlayback();
+    cancelPlayback();
 
     positionBeats = 0;
 
-    boardScroll.scrollLeft = 0;
-
-    renderedScroll = boardScroll.scrollLeft;
+    renderPosition();
   }
 
 
-  // Eventos de reproducción
+  // INICIAR LA REPRODUCCIÓN
+
+  async function play() {
+    if (isPlaying || isLoading || !trackCount) return;
+
+    if (positionBeats >= totalBeats) {
+      positionBeats = 0;
+    }
+
+    const currentRequest = ++requestId;
+
+    isLoading = true;
+    updateButtons();
+
+    try {
+      await audio.unlock();
+
+      if (currentRequest !== requestId) return;
+
+      const events = await audio.prepare(
+        getTracks(),
+        secondsPerBeat
+      );
+
+      if (currentRequest !== requestId) return;
+
+      refresh();
+
+      audio.start(
+        events,
+        positionBeats,
+        secondsPerBeat,
+        {
+          repeatFromBeat: activeExample?.repeatFromBeat ?? null,
+          endBeat: totalBeats
+        }
+      );
+
+      isLoading = false;
+      isPlaying = true;
+
+      updateButtons();
+      animate();
+
+    } catch (error) {
+      if (currentRequest !== requestId) return;
+
+      cancelPlayback();
+
+      console.error("Could not start DI-WAY playback:", error);
+
+      window.alert(
+        `Could not start playback.\n${error.message}`
+      );
+    }
+  }
+
+
+  // EVENTOS DE REPRODUCCIÓN
 
   playButton.addEventListener("click", () => {
-
-    if (isPlaying) {
-
+    if (isPlaying || isLoading) {
       pause();
-
     } else {
-
       play();
     }
   });
 
-
   stopButton.addEventListener("click", stop);
 
 
-  // Desplazamiento manual
+  // DESPLAZAMIENTO MANUAL
 
-  boardScroll.addEventListener("pointerdown", pause);
+  scroll.addEventListener("scroll", () => {
+    const currentScroll = scroll.scrollLeft;
 
+    if (Math.abs(currentScroll - renderedScroll) <= 1) return;
 
-  boardScroll.addEventListener("wheel", event => {
+    cancelPlayback();
 
-    if (event.deltaX || event.shiftKey) {
+    if (!scoreWidth) return;
 
-      pause();
-    }
+    positionBeats = clamp(
+      currentScroll / scoreWidth * totalBeats,
+      0,
+      totalBeats
+    );
 
-  }, { passive: true });
-
-
-  boardScroll.addEventListener("keydown", event => {
-
-    if (
-      ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
-    ) {
-
-      pause();
-    }
+    renderedScroll = currentScroll;
   });
 
 
-  boardScroll.addEventListener("scroll", () => {
+  // ACTUALIZAR DIMENSIONES
 
-    const scroll = boardScroll.scrollLeft;
+  const observer = new ResizeObserver(refresh);
 
-    if (!scoreWidth || scroll === renderedScroll) {
+  observer.observe(inner);
+  observer.observe(scroll);
 
-      return;
-    }
 
+  // AMPLIACIÓN AUTOMÁTICA DE COMPASES
+
+  function updateLength() {
     if (isPlaying) {
-
-      haltPlayback();
+      positionBeats = audio.getBeat();
     }
 
-    positionBeats = scroll >= scoreWidth - 1
-      ? totalBeats
-      : Math.max(
-          0,
-          Math.min(totalBeats, scroll / scoreWidth * totalBeats)
-        );
+    if (isPlaying || isLoading) {
+      cancelPlayback();
+    }
 
-    renderedScroll = scroll;
-  });
+    positionBeats = clamp(
+      positionBeats,
+      0,
+      totalBeats
+    );
+
+    renderMeasures();
+    refresh();
+  }
+
+  document.addEventListener(
+    "diway:scorelength",
+    updateLength
+  );
 
 
-  // Actualización de las dimensiones
-
-  const scoreObserver = new ResizeObserver(updateScoreWidth);
-
-  scoreObserver.observe(boardInner);
-
-
-  // Número de pistas
+  // NÚMERO DE PISTAS
 
   function setTrackCount(count) {
-
     trackCount = count;
 
-    const hasTracks = trackCount > 0;
+    board.style.setProperty("--track-count", count);
 
-    board.style.setProperty("--track-count", trackCount);
+    board.hidden = count === 0;
 
-    if (!hasTracks) {
-
+    if (!count) {
       stop();
     }
 
-    board.hidden = !hasTracks;
+    updateButtons();
 
-    playButton.disabled = !hasTracks;
-    stopButton.disabled = !hasTracks;
+    if (count) {
+      refresh();
+    }
   }
 
 
-  updatePlaybackButton();
+  // CAMBIOS MUSICALES
 
+  function scoreChanged() {
+    if (isPlaying || isLoading) {
+      pause();
+    }
+  }
+
+  renderMeasures();
+  updateButtons();
+  refresh();
 
   return {
+    play,
     pause,
     stop,
+    refresh,
     setTrackCount,
-    refresh: updateScoreWidth
+    scoreChanged,
+    syncVolumes: audio.syncVolumes
   };
 }
 
 
 // INICIALIZACIÓN DEL SISTEMA MUSICAL
 
-export function initMusic() {
+export function initMusic({ getTracks, getPreviewTracks }) {
 
-  const tempoButton = document.querySelector("#tempo-button");
-  const timeSignatureButton = document.querySelector("#time-signature-button");
+  document.querySelector("#tempo-button").textContent =
+    `${tempo} BPM`;
 
-  tempoButton.textContent = `${tempo} BPM`;
-  timeSignatureButton.textContent = `${beatsPerMeasure}/${beatUnit}`;
-
-
-  // Reproductor general
+  document.querySelector("#time-signature-button").textContent =
+    `${beatsPerMeasure}/4`;
 
   const composition = createTransport(
     document.querySelector(".tool__layout > .tool-board"),
     document.querySelector("#composition-play"),
-    document.querySelector("#composition-stop")
+    document.querySelector("#composition-stop"),
+    getTracks
   );
-
-
-  // Reproductor individual
 
   const preview = createTransport(
     document.querySelector(".track-editor__grid"),
     document.querySelector("#editor-play"),
-    document.querySelector("#editor-stop")
+    document.querySelector("#editor-stop"),
+    getPreviewTracks
   );
-
-
-  composition.setTrackCount(0);
-
-  preview.setTrackCount(1);
-
-
-  // Abrir la reproducción individual
-
-  function openTrackPreview() {
-
-    composition.pause();
-
-    preview.stop();
-
-    preview.refresh();
-  }
-
-
-  // Cerrar la reproducción individual
-
-  function closeTrackPreview() {
-
-    preview.stop();
-  }
-
 
   return {
     setTrackCount: composition.setTrackCount,
-    openTrackPreview,
-    closeTrackPreview
+
+    openTrackPreview() {
+      composition.pause();
+      preview.stop();
+      preview.refresh();
+    },
+
+    closeTrackPreview() {
+      preview.stop();
+    },
+
+    stopAll() {
+      composition.stop();
+      preview.stop();
+    },
+
+    scoreChanged() {
+      composition.scoreChanged();
+      preview.scoreChanged();
+    },
+
+    syncVolumes() {
+      composition.syncVolumes();
+      preview.syncVolumes();
+    }
   };
-}
-
-
-// DIVISIONES DE LAS PARTITURAS
-
-export function updateStaff(staff, track) {
-
-  const isDrums = track.instrument === "Drums";
-
-  staff.classList.toggle("tool-board__staff--5", isDrums);
-  staff.classList.toggle("tool-board__staff--8", !isDrums);
 }

@@ -111,13 +111,13 @@
   }
 
   &__layout {
-    --track-height: clamp(8.5rem, 15vh, 10rem);
+    --track-height: clamp(10.5rem, 18vh, 12rem);
     --track-gap: 1.25rem;
     --track-heading: 2.4rem;
     --track-heading-gap: 1rem;
 
     display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
     align-items: start;
     column-gap: 1.5rem;
     min-height: 0;

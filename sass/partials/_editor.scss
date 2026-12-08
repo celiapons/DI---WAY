@@ -91,7 +91,6 @@
     }
 
     &[open] {
-
       summary {
         border-radius: 0.65rem 0.65rem 0 0;
         border-bottom-color: transparent;
@@ -211,10 +210,6 @@
     .diway-glyph {
       font-size: 1.25rem;
     }
-  }
-
-  &__hint {
-    margin-top: 0.65rem;
   }
 
 
@@ -455,7 +450,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-
     &__panel summary::after,
     &__modifier {
       transition: none;
@@ -506,9 +500,21 @@
   }
 
 
+  // REPETICIONES AUTOMÁTICAS DEL BUCLE
+
+  &--repeat {
+    z-index: 0;
+    opacity: 0.4;
+    pointer-events: none;
+    user-select: none;
+  }
+
+
   // NOTAS SELECCIONABLES Y ARRASTRABLES
 
   &--editable {
+    z-index: 1;
+
     pointer-events: auto;
 
     cursor: grab;
@@ -529,6 +535,44 @@
     &.is-dragging {
       z-index: 3;
       cursor: grabbing;
+    }
+  }
+}
+
+
+// PARTITURA GENERAL ACTIVA
+
+.tool__layout .tool-board__staff {
+  cursor: text;
+  user-select: none;
+
+  &.is-active,
+  &:focus-visible {
+    outline: 1px dashed var(--color-black);
+    outline-offset: -3px;
+  }
+}
+
+
+// PISTA SELECCIONADA E ICONO DE LOOP
+
+.track-card {
+
+  &.is-selected {
+    .track-card__header h3 {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  &__action {
+
+    .track-card__loop-icon {
+      display: block;
+      width: 70%;
+      height: 70%;
+      flex-shrink: 0;
+      pointer-events: none;
     }
   }
 }
