@@ -23,7 +23,6 @@ const naturalPitches = {
 };
 
 const sampleCache = new Map();
-const sustainCache = new WeakMap();
 
 const lookAhead = 0.15;
 const schedulerInterval = 25;
@@ -76,7 +75,7 @@ async function unlockAudio() {
 }
 
 
-// CARGAR WAV EN MEMORIA
+// CARGAR WAV ORIGINALES
 
 function loadSample(filename) {
 
@@ -94,10 +93,7 @@ function loadSample(filename) {
       .then(response => {
 
         if (!response.ok) {
-
-          throw new Error(
-            `Could not load audio: ${filename}`
-          );
+          throw new Error(`Could not load audio: ${filename}`);
         }
 
         return response.arrayBuffer();
@@ -127,13 +123,20 @@ function getMelodicSample(track, note, duration) {
     track.instrument.toLowerCase();
 
   const accidental = [-1, 0, 1].includes(note.accidental)
-
     ? note.accidental
+    : 0;
 
+  const octaveOffset = Number.isInteger(note.octaveOffset)
+    ? note.octaveOffset
     : 0;
 
   const pitch =
-    naturalPitches[note.key] + accidental;
+    naturalPitches[note.key] +
+    accidental +
+    octaveOffset * 12;
+
+
+  // SELECCIONAR LA GRABACIÓN MÁS PRÓXIMA
 
   const samplePitch = Math.max(
     0,
@@ -143,21 +146,18 @@ function getMelodicSample(track, note, duration) {
   const sampleName =
     chromaticNotes[samplePitch];
 
-  const octaveOffset =
-    Number(note.octaveOffset) || 0;
 
-  const semitones =
-    pitch - samplePitch + octaveOffset * 12;
+  // TRANSPOSICIÓN SOLO CUANDO ES NECESARIA
 
-  const rate = Math.pow(
-    2,
-    semitones / 12
-  );
+  const semitones = pitch - samplePitch;
+
+  const rate = 2 ** (semitones / 12);
+
+
+  // SELECCIONAR AUDIO CORTO O LARGO
 
   const length = duration * rate > 0.5
-
     ? "largo"
-
     : "corto";
 
   return {
@@ -182,15 +182,11 @@ function getDrumSample(note, duration) {
     "3": "kick.wav",
 
     "4": duration > 0.5
-
       ? "hi-hat open.wav"
-
       : "hi-hat.wav",
 
     "5": duration > 0.5
-
       ? "crash.wav"
-
       : "crash corto.wav"
   };
 
@@ -202,15 +198,6 @@ function getDrumSample(note, duration) {
   };
 }
 
-function getSample(track, note, duration) {
-
-  return track.instrument === "Drums"
-
-    ? getDrumSample(note, duration)
-
-    : getMelodicSample(track, note, duration);
-}
-
 
 // PREPARAR EVENTOS MUSICALES
 
@@ -220,15 +207,15 @@ async function prepareEvents(tracks, secondsPerBeat) {
 
     getTrackPlaybackEvents(track).map(event => {
 
-      const fullDuration =
+      const duration =
         getNoteDurationBeats(event.note) *
         secondsPerBeat;
 
-      const sample = getSample(
-        track,
-        event.note,
-        fullDuration
-      );
+      const sample = track.instrument === "Drums"
+
+        ? getDrumSample(event.note, duration)
+
+        : getMelodicSample(track, event.note, duration);
 
       return {
 
@@ -239,9 +226,7 @@ async function prepareEvents(tracks, secondsPerBeat) {
         durationSeconds:
           event.durationBeats * secondsPerBeat,
 
-        filename: sample.filename,
-
-        rate: sample.rate
+        ...sample
       };
     })
   );
@@ -273,89 +258,6 @@ async function prepareEvents(tracks, secondsPerBeat) {
     }))
 
     .sort((a, b) => a.beat - b.beat);
-}
-
-
-// PROLONGAR EL SAMPLE SIN ALTERAR SU AFINACIÓN
-
-function getSustainBuffer(original) {
-
-  if (sustainCache.has(original)) {
-
-    return sustainCache.get(original);
-  }
-
-  const context = getAudioContext();
-
-  const sampleRate = original.sampleRate;
-
-  const start = Math.floor(
-    original.length * 0.2
-  );
-
-  const end = Math.floor(
-    original.length * 0.7
-  );
-
-  const fade = Math.max(
-
-    1,
-
-    Math.min(
-
-      Math.floor(sampleRate * 0.025),
-
-      Math.floor((end - start) / 3)
-    )
-  );
-
-  const buffer = context.createBuffer(
-
-    original.numberOfChannels,
-
-    original.length,
-
-    sampleRate
-  );
-
-  for (
-    let channel = 0;
-    channel < original.numberOfChannels;
-    channel++
-  ) {
-
-    const source =
-      original.getChannelData(channel);
-
-    const target =
-      buffer.getChannelData(channel);
-
-    target.set(source);
-
-    for (let i = 0; i < fade; i++) {
-
-      const mix = (i + 1) / fade;
-
-      target[end - fade + i] =
-
-        source[end - fade + i] * (1 - mix) +
-
-        source[start + i] * mix;
-    }
-  }
-
-  const sustain = {
-
-    buffer,
-
-    loopStart: (start + fade) / sampleRate,
-
-    loopEnd: end / sampleRate
-  };
-
-  sustainCache.set(original, sustain);
-
-  return sustain;
 }
 
 
@@ -397,26 +299,25 @@ export function createAudioPlayer() {
 
       elapsed / session.secondsPerBeat;
 
-    const repeat =
-      session.repeatFromBeat;
+    const repeat = session.repeatFromBeat;
 
     if (
       repeat !== null &&
       beat >= session.endBeat
     ) {
 
-      const loopLength =
-        session.endBeat - repeat;
-
       return repeat +
-        (beat - session.endBeat) % loopLength;
+
+        (beat - session.endBeat) %
+
+        (session.endBeat - repeat);
     }
 
     return beat;
   }
 
 
-  // CANALES DE VOLUMEN Y ANÁLISIS SONORO
+  // VOLUMEN Y ANÁLISIS SONORO PARA ARTWORK
 
   function getTrackGain(current, track) {
 
@@ -433,10 +334,6 @@ export function createAudioPlayer() {
       gain.gain.value = volume;
 
       analyser.fftSize = 512;
-
-
-      // El analizador recibe la señal después
-      // de aplicar el volumen de la pista.
 
       gain.connect(analyser);
 
@@ -494,8 +391,7 @@ export function createAudioPlayer() {
 
     if (!session) return;
 
-    const now =
-      session.context.currentTime;
+    const now = session.context.currentTime;
 
     session.trackGains.forEach(channel => {
 
@@ -536,7 +432,7 @@ export function createAudioPlayer() {
   }
 
 
-  // PROGRAMAR UNA NOTA
+  // REPRODUCIR EL WAV ORIGINAL SIN BUCLES
 
   function scheduleNote(current, event) {
 
@@ -554,13 +450,31 @@ export function createAudioPlayer() {
       context.currentTime + 0.003
     );
 
-    const elapsed =
-      when - eventTime;
+    const elapsed = when - eventTime;
 
     const remaining =
       event.durationSeconds - elapsed;
 
     if (remaining <= 0.001) return;
+
+
+    // POSICIÓN DENTRO DEL WAV ORIGINAL
+
+    const offset = elapsed * event.rate;
+
+    const available =
+      (event.buffer.duration - offset) /
+      event.rate;
+
+    const duration = Math.min(
+      remaining,
+      available
+    );
+
+    if (duration <= 0.001) return;
+
+
+    // CREAR REPRODUCTOR DE LA NOTA
 
     const source =
       context.createBufferSource();
@@ -572,57 +486,22 @@ export function createAudioPlayer() {
 
     source.playbackRate.value = event.rate;
 
-    let offset =
-      elapsed * event.rate;
+    source.loop = false;
 
 
-    // PROLONGACIÓN DE NOTAS
-
-    if (
-
-      event.durationSeconds * event.rate >
-
-      event.buffer.duration
-    ) {
-
-      const sustain =
-        getSustainBuffer(event.buffer);
-
-      source.buffer = sustain.buffer;
-
-      source.loop = true;
-
-      source.loopStart = sustain.loopStart;
-
-      source.loopEnd = sustain.loopEnd;
-
-      if (offset >= source.loopEnd) {
-
-        offset = source.loopStart +
-
-          (offset - source.loopStart) %
-
-          (source.loopEnd - source.loopStart);
-      }
-    }
-
-    if (offset >= source.buffer.duration) return;
-
-
-    // ENVOLVENTE DE VOLUMEN
+    // FUNDIDOS BREVES PARA EVITAR CLICS
 
     const attack = Math.min(
       0.003,
-      remaining / 3
+      duration / 3
     );
 
     const release = Math.min(
       0.012,
-      remaining / 3
+      duration / 3
     );
 
-    const endTime =
-      when + remaining;
+    const endTime = when + duration;
 
     envelope.gain.setValueAtTime(
       0,
@@ -670,13 +549,16 @@ export function createAudioPlayer() {
       envelope.disconnect();
     };
 
+
+    // REPRODUCIR UNA ÚNICA VEZ
+
     source.start(when, offset);
 
     source.stop(endTime);
   }
 
 
-  // PROGRAMAR NOTAS Y REPETICIONES
+  // PROGRAMAR NOTAS Y REPETICIONES MUSICALES
 
   function schedule(current) {
 
@@ -867,7 +749,7 @@ export function createAudioPlayer() {
 
       } catch {
 
-        // El sonido puede haber finalizado previamente.
+        // La nota ya ha terminado.
       }
     });
 
@@ -886,7 +768,24 @@ export function createAudioPlayer() {
   }
 
 
-  // FUNCIONES DISPONIBLES PARA LOS EDITORES
+  // SALIDA DE GRABACIÓN: COPIA DEL AUDIO SIN MODIFICAR LA REPRODUCCIÓN
+  function createRecordingOutput() {
+    const context = getAudioContext();
+    const destination = context.createMediaStreamDestination();
+    master.connect(destination);
+    let closed = false;
+    return {
+      stream: destination.stream,
+      close() {
+        if (closed) return;
+        closed = true;
+        master.disconnect(destination);
+        destination.stream.getTracks().forEach(track => track.stop());
+      }
+    };
+  }
+
+  // FUNCIONES DISPONIBLES
 
   return {
 
@@ -902,6 +801,7 @@ export function createAudioPlayer() {
 
     syncVolumes,
 
-    getTrackLevel
+    getTrackLevel,
+    createRecordingOutput
   };
 }

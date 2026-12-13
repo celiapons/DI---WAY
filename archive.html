@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DI-WAY — Music Archive</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo_di_way.svg">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script type="module" src="app/archive.js"></script>
+</head>
+<body class="tool-page">
+  <header class="header">
+    <a class="header__logo" href="index.html"><img src="assets/icons/logo_di_way.svg" alt="DI-WAY"></a>
+    <nav class="header__nav" aria-label="Main navigation">
+      <a class="header__link" href="archive.html" aria-current="page">Music Archive</a>
+      <a class="header__link" href="composition.html">Di–Way Tool</a>
+      <a class="header__link" href="index.html">About Project</a>
+    </nav>
+  </header>
+  <main class="music-archive">
+    <h1>Recents</h1>
+    <p id="archive-mode" class="music-archive__status"></p>
+    <p id="archive-status" class="music-archive__status" role="status">Loading artworks…</p>
+    <section class="music-archive__list" id="archive-list" aria-label="Recent artworks"></section>
+  </main>
+  <dialog class="music-archive__dialog" id="archive-dialog" aria-label="Live poster">
+    <div class="music-archive__controls">
+      <button class="artwork__button artwork__button--icon music-archive__close" id="archive-close" type="button" aria-label="Close artwork">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg>
+      </button>
+      <button class="artwork__button artwork__button--icon" id="archive-play" type="button" aria-label="Play" disabled hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg>
+      </button>
+    </div>
+    <div class="music-archive__viewer" id="archive-viewer"></div>
+    <p class="music-archive__playback-status" id="archive-playback-status" role="status" hidden></p>
+  </dialog>
+  <footer class="footer">
+    <p class="footer__project">Di–Way Project</p>
+    <a class="footer__logo" href="index.html"><img src="assets/icons/logo_di_way.svg" alt="DI-WAY"></a>
+    <p class="footer__author">Celia Pons Rico</p>
+  </footer>
+</body>
+</html>

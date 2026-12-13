@@ -4,17 +4,18 @@ import * as exampleData from "./examples.js";
 
 // SELECCIÓN DE EJEMPLOS
 
-const examples = exampleData.examples || [];
+export const availableExamples =
+  Array.isArray(exampleData.examples)
+    ? exampleData.examples
+    : [];
 
 const requestedExample =
   new URLSearchParams(window.location.search).get("example");
 
 export const activeExample =
-  requestedExample === "off"
-    ? null
-    : requestedExample
-      ? examples.find(example => example.id === requestedExample) || null
-      : examples[0] || null;
+  availableExamples.find(example =>
+    example.id === requestedExample
+  ) || null;
 
 
 // CONFIGURACIÓN MUSICAL
@@ -60,8 +61,6 @@ export function setMeasureCount(count) {
 
 export function ensureScoreLength(endBeat) {
   if (!Number.isFinite(endBeat)) return false;
-
-  // Ampliar cuando se alcanza el último compás.
 
   if (endBeat < totalBeats - beatsPerMeasure + epsilon) {
     return false;

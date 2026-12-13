@@ -13,6 +13,7 @@
 // COMPOSITION TOOL — TABLET
 
 @media (max-width: 1100px) {
+
   .tool {
     gap: 1.75rem;
     min-width: 0;
@@ -74,11 +75,22 @@
   }
 
   .track-card {
+
     &__header {
       gap: 0.4rem;
 
       h3 {
         font-size: 0.95rem;
+      }
+
+      > .track-card__actions {
+        gap: 0.25rem;
+      }
+
+      .instrument-select__button {
+        padding-inline: 0.3rem;
+        gap: 0.2rem;
+        font-size: 0.8rem;
       }
     }
 
@@ -101,12 +113,22 @@
     }
 
     &__action {
-      width: 2rem;
-      height: 2rem;
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    &__editing {
+      grid-template-columns: minmax(0, 1fr) 2.75rem;
+      column-gap: 0.4rem;
+
+      > .track-card__control {
+        grid-template-columns: 5.1rem minmax(0, 1fr);
+        gap: 0.3rem;
+      }
     }
 
     .instrument-select {
-      width: 5.3rem;
+      width: 100%;
     }
   }
 
@@ -121,6 +143,7 @@
   }
 
   .track-editor {
+
     &__top {
       grid-template-columns:
         minmax(0, 2fr)
@@ -204,6 +227,7 @@
 // COMPOSITION TOOL — TABLET VERTICAL
 
 @media (max-width: 900px) {
+
   .tool {
     &__hero {
       grid-template-columns: minmax(0, 1fr);
@@ -332,6 +356,7 @@
 // HEADER Y FOOTER — MÓVIL
 
 @media (max-width: 700px) {
+
   .header {
     flex-wrap: wrap;
     gap: clamp(16px, 5vw, 26px);
@@ -365,6 +390,7 @@
 // HOME — MÓVIL VERTICAL
 
 @media (max-width: 700px) and (orientation: portrait) {
+
   .home {
     &__title {
       inset: 50% 0 auto;
@@ -394,6 +420,7 @@
 // COMPOSITION TOOL — MÓVIL
 
 @media (max-width: 700px) {
+
   .tool {
     gap: 1.5rem;
     padding: 1.5rem clamp(0.65rem, 3vw, 1rem) 1rem;
@@ -447,6 +474,18 @@
       min-height: 2.5rem;
       padding-inline: 0.65rem;
       font-size: 0.95rem;
+    }
+
+    &__actions {
+      order: -1;
+      align-self: flex-start;
+      justify-content: flex-start;
+      margin-left: 0;
+      gap: 0.5rem;
+
+      .tool__artwork-button {
+        order: 0;
+      }
     }
 
     &__artwork-button {
@@ -532,11 +571,21 @@
       h3 {
         font-size: 0.9rem;
       }
+
+      > .track-card__actions {
+        grid-column: 2;
+        grid-row: 1;
+        gap: 0.35rem;
+      }
     }
 
-    &__remove {
-      grid-column: 2;
-      grid-row: 1;
+    &__editing {
+      grid-template-columns: minmax(0, 1fr) 3.25rem;
+      column-gap: 0.6rem;
+
+      > .track-card__control {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+      }
     }
 
     .instrument-select {
@@ -813,6 +862,7 @@
 // MÓVILES PEQUEÑOS
 
 @media (max-width: 380px) {
+
   .tool {
     &__topbar-left {
       gap: 0.4rem;
@@ -845,6 +895,7 @@
 // PANTALLAS HORIZONTALES DE POCA ALTURA
 
 @media (max-height: 550px) and (orientation: landscape) {
+
   .tool-modal {
     &__dialog--editor {
       max-height: calc(100svh - 1rem);
@@ -889,15 +940,186 @@
 // ACCESIBILIDAD
 
 @media (prefers-reduced-motion: reduce) {
-  .header {
-    &__link::after {
-      transition: none;
+
+  .header__link::after,
+  .instrument-select__arrow,
+  .tool-sidebar__add,
+  .project-settings__reset button,
+  .project-settings__switch span,
+  .project-settings__switch span::after,
+  #examples-select::picker-icon {
+    transition: none;
+  }
+}
+
+
+// ARTWORK — TABLET
+
+@media (max-width: 1100px) {
+
+  .artwork {
+    grid-template-columns:
+      minmax(15rem, 33%)
+      minmax(0, 1fr);
+
+    gap: 1.25rem;
+
+    &__sidebar {
+      padding-right: 1rem;
+    }
+
+    &__toolbar {
+      padding-top: 0;
+    }
+
+    &__stage {
+      padding-inline: 2.5rem .5rem;
     }
   }
+}
 
-  .instrument-select {
-    &__arrow {
-      transition: none;
+
+// ARTWORK — MÓVIL
+
+@media (max-width: 700px) {
+
+  .artwork {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem .85rem;
+
+
+    // COLUMNA IZQUIERDA
+
+    &__sidebar {
+      border-right: 0;
+      padding: 0 0 1.25rem;
+      border-bottom: 1px solid var(--color-black);
     }
+
+    &__intro p {
+      margin-top: .75rem;
+    }
+
+
+    // ESPACIO DE TRABAJO
+
+    &__workspace {
+      gap: 1.5rem;
+    }
+
+    &__toolbar {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: .75rem;
+    }
+
+    &__actions,
+    &__layouts {
+      gap: .5rem;
+    }
+
+
+    // BOTONES
+
+    &__button {
+      font-size: .9rem;
+      padding-inline: .65rem;
+    }
+
+    &__button--icon {
+      padding: 0;
+    }
+
+
+    // CARTEL
+
+    &__stage {
+      padding: 3.25rem 0 0;
+    }
+
+    &__poster-wrap {
+      width: min(100%, 29rem);
+    }
+
+
+    // AMPLIACIÓN DEL CARTEL
+
+    &__zoom-button {
+      top: auto;
+      bottom: calc(100% + .5rem);
+      right: 0;
+    }
+
+    &__zoom {
+      padding: 3.25rem 0 0;
+    }
+
+    &__zoom-inner {
+      width: min(
+        calc(85svh * 210 / 297),
+        calc(100vw - 1rem)
+      );
+    }
+
+    &__zoom-close {
+      right: 0;
+      top: auto;
+      bottom: calc(100% + .4rem);
+    }
+
+
+    // SCREEN — FORMATO HORIZONTAL
+
+    &__poster-wrap.is-screen {
+      width: 100%;
+    }
+
+    &__zoom.is-screen &__zoom-inner {
+      width: calc(100vw - 1rem);
+    }
+
+    &__fullscreen {
+      top: auto;
+      right: 3.3rem;
+      bottom: calc(100% + .4rem);
+    }
+
+
+    // PANEL DE AJUSTES
+
+    &__design {
+      inset: auto .5rem .5rem;
+
+      width: auto;
+      max-height: 65svh;
+
+      padding: 1rem;
+    }
+  }
+}
+
+
+// MUSIC ARCHIVE — MÓVIL
+
+@media (max-width: 700px) {
+
+  .music-archive {
+    padding: 1.5rem .85rem;
+  }
+}
+
+// Añadir al final de _responsive.scss (no importar como otro parcial).
+@media (max-width: 1100px) {
+  .music-archive__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .music-archive {
+    padding: 1.5rem .85rem;
+    &__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    &__dialog { width: min(calc((100svh - 10rem) * 210 / 297), calc(100vw - 2rem)); }
+    &__close { right: 0; top: auto; bottom: calc(100% + .3rem); }
+    &__viewer iframe { height: min(86svh, calc(min((100svh - 10rem) * 210 / 297, 100vw - 2rem) * 297 / 210 + 5.5rem)); }
   }
 }

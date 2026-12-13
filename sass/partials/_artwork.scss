@@ -1,5 +1,3 @@
-// TIPOGRAFÍA DEL CARTEL
-
 @font-face {
   font-family: "Bitcount Prop Single";
   src: url("../fonts/BitcountPropSingle-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf") format("truetype");
@@ -8,501 +6,405 @@
   font-display: swap;
 }
 
-
-// PÁGINA ARTWORK
-
 .artwork {
   flex: 1 0 auto;
   display: grid;
-
-  grid-template-columns:
-    minmax(17rem, 30%)
-    minmax(0, 1fr);
-
+  grid-template-columns: minmax(17rem, 30%) minmax(0, 1fr);
   gap: clamp(1.25rem, 2.5vw, 2.5rem);
   padding: clamp(1.5rem, 3.2vw, 3.5rem) 1.5rem 1.5rem;
-
   min-width: 0;
-
-
-  // COLUMNA IZQUIERDA
 
   &__sidebar {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-
     min-width: 0;
     padding-right: 1.5rem;
-
     border-right: 1px solid var(--color-black);
   }
 
   &__intro {
-    h1 {
-      font-size: clamp(2rem, 3.2vw, 3.3rem);
-      line-height: 1.04;
-    }
-
-    p {
-      margin-top: 1.35rem;
-      font-size: clamp(0.95rem, 1.4vw, 1.25rem);
-      line-height: 1.2;
-    }
+    h1 { font-size: clamp(2rem, 3.2vw, 3.3rem); line-height: 1.04; }
+    p { margin-top: 1.35rem; font-size: clamp(.95rem, 1.4vw, 1.25rem); line-height: 1.2; }
   }
 
-
-  // COLUMNA DERECHA
-
-  &__workspace {
-    display: flex;
-    flex-direction: column;
-
-    min-width: 0;
-    gap: 2rem;
-  }
-
-  &__toolbar,
-  &__layouts,
-  &__actions,
-  &__transport {
+  &__workspace { display: flex; flex-direction: column; min-width: 0; gap: 2rem; }
+  &__toolbar, &__layouts, &__actions, &__transport {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: .75rem;
   }
-
-  &__toolbar {
-    justify-content: space-between;
-    padding-top: 1.5rem;
-  }
-
-  &__layouts,
-  &__actions {
-    gap: 0.9rem;
-  }
-
-
-  // BOTONES
+  &__toolbar { justify-content: space-between; padding-top: 1.5rem; }
+  &__layouts, &__actions { gap: .9rem; }
 
   &__button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-
+    gap: .5rem;
     min-height: 2.7rem;
-    padding: 0.5rem 1rem;
-
+    padding: .5rem 1rem;
     border: 1.5px solid var(--color-black);
-    border-radius: 0.5rem;
-
+    border-radius: .5rem;
     background: var(--color-white);
     color: var(--color-black);
-
     font-weight: var(--font-bold);
     line-height: 1.1;
     white-space: nowrap;
 
-    text-decoration: none;
-    cursor: pointer;
-
-    svg {
-      display: block;
-      width: 1.4rem;
-      height: 1.4rem;
-      flex-shrink: 0;
-    }
-
-    svg[hidden] {
-      display: none;
-    }
-
-    &--icon {
-      width: 2.7rem;
-      padding: 0;
-      flex-shrink: 0;
-    }
-
-    &--back {
-      font-weight: var(--font-regular);
-    }
-
-    &--primary,
-    &[aria-pressed="true"],
-    &.is-playing {
-      background: var(--color-black);
-      color: var(--color-white);
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-black);
-      outline-offset: 3px;
-    }
+    svg { display: block; width: 1.4rem; height: 1.4rem; flex-shrink: 0; }
+    svg[hidden] { display: none; }
+    &--icon { width: 2.7rem; padding: 0; flex-shrink: 0; }
+    &--back { font-weight: var(--font-regular); }
+    &--primary, &[aria-pressed="true"], &.is-playing { background: var(--color-black); color: var(--color-white); }
+    &:disabled { opacity: .45; cursor: not-allowed; }
+    &:focus-visible { outline: 2px solid var(--color-black); outline-offset: 3px; }
   }
 
+  &__player { display: grid; gap: .65rem; }
+  &__transport { gap: .55rem; }
+  #artwork-time { margin-left: auto; font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type="range"] { width: 100%; min-width: 0; margin: 0; accent-color: var(--color-black); }
+  input[type="color"] { width: 3rem; height: 1.5rem; padding: 0; border: 1px solid var(--color-black); border-radius: .2rem; cursor: pointer; background: transparent; }
+  input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+  input[type="color"]::-webkit-color-swatch { border: 0; border-radius: .12rem; }
 
-  // REPRODUCTOR MUSICAL
-
-  &__player {
-    display: grid;
-    gap: 0.65rem;
-  }
-
-  &__transport {
-    gap: 0.55rem;
-  }
-
-  #artwork-time {
-    margin-left: auto;
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-
-  // SLIDERS Y SELECTORES DE COLOR
-
-  input[type="range"] {
-    width: 100%;
-    min-width: 0;
-    margin: 0;
-
-    accent-color: var(--color-black);
-  }
-
-  input[type="color"] {
-    width: 3rem;
-    height: 1.5rem;
-    padding: 0;
-
-    border: 1px solid var(--color-black);
-    border-radius: 0.2rem;
-
-    cursor: pointer;
-    background: transparent;
-  }
-
-  input[type="color"]::-webkit-color-swatch-wrapper {
-    padding: 0;
-  }
-
-  input[type="color"]::-webkit-color-swatch {
-    border: 0;
-    border-radius: 0.12rem;
-  }
-
-
-  // TRACKS
-
-  &__tracks {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  &__track {
-    display: grid;
-    gap: 0.45rem;
-    min-width: 0;
-  }
-
+  &__tracks { display: flex; flex-direction: column; gap: 1rem; }
+  &__track { display: grid; gap: .45rem; min-width: 0; }
   &__track-controls {
     display: grid;
-
-    grid-template-columns:
-      minmax(0, 1fr)
-      minmax(2.5rem, 26%)
-      auto;
-
+    grid-template-columns: minmax(0, 1fr) minmax(2.5rem, 26%);
     align-items: center;
-    gap: 0.5rem;
-
-    h2 {
-      font-size: 0.83rem;
-      font-weight: var(--font-bold);
-      overflow-wrap: anywhere;
-    }
+    gap: .5rem;
+    h2 { font-size: .83rem; font-weight: var(--font-bold); overflow-wrap: anywhere; }
   }
-
-
-  // PARTITURAS LATERALES
-
   &__score-window {
     position: relative;
     overflow: hidden;
-
     border-left: 1.5px solid var(--color-black);
-
     &::after {
       content: "";
       position: absolute;
       inset: 0 0 0 auto;
-
       width: 12%;
-
-      background: linear-gradient(
-        90deg,
-        transparent,
-        var(--color-white)
-      );
-
+      background: linear-gradient(90deg, transparent, var(--color-white));
       pointer-events: none;
     }
   }
-
   &__staff {
     position: relative;
-
     height: clamp(4rem, 8vw, 6.5rem);
-
     border-block: 1.5px solid var(--color-black);
-
     background-image:
-      linear-gradient(
-        to right,
-        rgba(18, 16, 16, 0.25) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        transparent calc(100% - 1px),
-        rgba(18, 16, 16, 0.3) 0
-      );
-
-    background-size:
-      var(--bar-width) 100%,
-      100% calc(100% / var(--rows));
+      linear-gradient(to right, rgba(18,16,16,.25) 1px, transparent 1px),
+      linear-gradient(to bottom, transparent calc(100% - 1px), rgba(18,16,16,.3) 0);
+    background-size: var(--bar-width) 100%, 100% calc(100% / var(--rows));
   }
+  &__playhead { position: absolute; inset: 0 auto 0 0; z-index: 1; width: 1.5px; background: var(--color-black); pointer-events: none; }
+  &__status { font-size: .8rem; line-height: 1.3; }
+  &__status:empty { display: none; }
 
-  &__playhead {
-    position: absolute;
-    inset: 0 auto 0 0;
+  &__stage { flex: 1; display: grid; place-items: center; min-width: 0; padding: .5rem 2.8rem 1rem; }
+  &__poster-wrap { position: relative; width: min(100%, 29rem, calc(68svh * 210 / 297)); }
+  &__poster { display: block; width: 100%; height: auto; aspect-ratio: 210 / 297; background: #faf8f3; outline: 1px solid rgba(18,16,16,.6); box-shadow: .6rem .65rem .8rem rgba(18,16,16,.3); }
+  &__zoom-button { position: absolute; top: .8rem; right: calc(100% + .8rem); }
+  &__zoom {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    width: fit-content;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100svh - 1rem);
+    padding: 0 3.5rem;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    &::backdrop { background: rgba(18,16,16,.68); }
+  }
+  &__zoom-inner { position: relative; width: min(calc(91svh * 210 / 297), calc(100vw - 6rem)); }
+  &__poster--large { box-shadow: none; }
+  &__zoom-close { position: absolute; top: .5rem; right: calc(100% + .75rem); }
 
-    z-index: 1;
 
-    width: 1.5px;
-
+  &__poster-wrap.is-screen { width: min(100%, 64rem, calc(68svh * 16 / 9)); }
+  &__poster-wrap.is-screen &__poster,
+  &__zoom.is-screen &__poster { aspect-ratio: 16 / 9; }
+  &__zoom.is-screen &__zoom-inner { width: min(calc(88svh * 16 / 9), calc(100vw - 7rem)); }
+  &__fullscreen { position: absolute; top: 3.75rem; right: calc(100% + .75rem); }
+  &__fullscreen[hidden] { display: none; }
+  // PROYECCIÓN A PANTALLA COMPLETA DEL CONTENEDOR, NO DEL DIALOG
+  &__zoom.is-screen &__zoom-inner:fullscreen {
+    display: grid;
+    place-items: center;
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
     background: var(--color-black);
-    pointer-events: none;
-  }
 
+    .artwork__poster {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: auto;
+      max-height: 100vh;
+      outline: none;
+      box-shadow: none;
+    }
 
-  // COLOR DE FONDO
-
-  &__background {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 1rem;
-    padding-top: 1rem;
-
-    border-top: 1px solid rgba(18, 16, 16, 0.25);
-
-    font-size: 0.9rem;
-    font-weight: var(--font-bold);
-  }
-
-
-  // MENSAJES DE ESTADO
-
-  &__status {
-    font-size: 0.8rem;
-    line-height: 1.3;
-
-    &:empty {
+    .artwork__zoom-close,
+    .artwork__fullscreen {
       display: none;
     }
   }
-
-
-  // ESPACIO DEL CARTEL
-
-  &__stage {
-    flex: 1;
-
-    display: grid;
-    place-items: center;
-
-    min-width: 0;
-    padding: 0.5rem 2.8rem 1rem;
-  }
-
-  &__poster-wrap {
-    position: relative;
-
-    width: min(
-      100%,
-      29rem,
-      calc(68svh * 210 / 297)
-    );
-  }
-
-  &__poster {
-    display: block;
-
-    width: 100%;
-    height: auto;
-
-    aspect-ratio: 210 / 297;
-
-    background: #faf8f3;
-
-    outline: 1px solid rgba(18, 16, 16, 0.6);
-
-    box-shadow:
-      0.6rem 0.65rem 0.8rem rgba(18, 16, 16, 0.3);
-  }
-
-
-  // AMPLIACIÓN DEL CARTEL
-
-  &__zoom-button {
-    position: absolute;
-    top: 0.8rem;
-    right: calc(100% + 0.8rem);
-  }
-
-  &__zoom {
-    width: auto;
-
-    max-width: calc(100vw - 1rem);
-    max-height: calc(100svh - 1rem);
-
-    padding: 0;
-    border: 0;
-
-    background: transparent;
-    overflow: visible;
-
-    &::backdrop {
-      background: rgba(18, 16, 16, 0.68);
-    }
-  }
-
-  &__zoom-inner {
-    position: relative;
-
-    width: min(
-      calc(91svh * 210 / 297),
-      calc(100vw - 6rem)
-    );
-  }
-
-  &__poster--large {
-    box-shadow: none;
-  }
-
-  &__zoom-close {
-    position: absolute;
-
-    top: 0.5rem;
-    right: calc(100% + 0.75rem);
-  }
-
-
-  // RESPONSIVE — TABLET
-
-  @media (max-width: 1100px) {
-
-    grid-template-columns:
-      minmax(15rem, 33%)
-      minmax(0, 1fr);
-
-    gap: 1.25rem;
-
-    &__sidebar {
-      padding-right: 1rem;
-    }
-
-    &__toolbar {
-      padding-top: 0;
-    }
-
-    &__stage {
-      padding-inline: 2.5rem 0.5rem;
-    }
-  }
-
-
-  // RESPONSIVE — MÓVIL
-
-  @media (max-width: 700px) {
-
+  // PANEL DE AJUSTES
+  &__design {
+    position: fixed;
+    inset: 1rem auto 1rem 1rem;
+    margin: 0;
+    z-index: 45;
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100svh - 2rem);
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1.5px solid var(--color-black);
+    border-radius: .5rem;
+    color: var(--color-black);
+    background: var(--color-white);
+    box-shadow: .25rem .4rem 1.2rem rgba(18,16,16,.16);
+    scrollbar-width: thin;
+    &:not([open]) { display: none; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.05rem; }
+    p { font-size: .82rem; line-height: 1.3; overflow-wrap: anywhere; }
+  }
+  &__design-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  &__design-section { display: grid; gap: .75rem; padding-top: 1rem; border-top: 1px solid rgba(18,16,16,.2); }
+  &__colour-row, &__check { display: flex; align-items: center; gap: .65rem; font-size: .85rem; }
+  &__colour-row { justify-content: space-between; margin-block: .35rem; }
+  &__colour-row input { flex-shrink: 0; }
+  &__colour-row > span { min-width: 0; overflow-wrap: anywhere; }
+  &__colour-actions { display: flex; align-items: center; gap: .55rem; flex-shrink: 0; }
+  &__visibility {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.8rem;
+    height: 1.8rem;
+    padding: .2rem;
+    border: 0;
+    border-radius: .25rem;
+    background: transparent;
+    color: var(--color-black);
+    cursor: pointer;
+    svg { display: block; width: 1.2rem; height: 1.2rem; }
+    svg[hidden] { display: none; }
+    &[aria-pressed="false"] { opacity: .5; }
+    &:hover { background: rgba(18,16,16,.07); }
+    &:focus-visible { outline: 2px solid var(--color-black); outline-offset: 2px; }
+  }
+  &__opacity-controls {
+    display: grid;
+    gap: .65rem;
+    padding-top: .75rem;
+    border-top: 1px solid rgba(18,16,16,.2);
+    h4 { font-size: .9rem; font-weight: var(--font-bold); }
+  }
+  #artwork-track-opacity { display: grid; gap: .65rem; }
+  &__field { display: grid; gap: .3rem; font-size: .85rem; }
+  &__field span { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; gap: .5rem; align-items: center; }
+  &__field output { text-align: right; font-variant-numeric: tabular-nums; }
+  &__media-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  &__media-actions &__button { font-size: .8rem; padding-inline: .65rem; }
+  &__check input { accent-color: var(--color-black); }
+  // SELECTOR DE PISTA EN COMPOSITION
+  #artwork-composition-track {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    padding: .5rem 2.5rem .5rem 1rem;
+    text-align: left;
+    font-family: var(--font-main);
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23121010' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem;
 
-    gap: 1.5rem;
-    padding: 1.5rem 0.85rem;
+    @supports (appearance: base-select) {
+      appearance: base-select;
+      justify-content: space-between;
+      padding-inline: 1rem;
+      background-image: none;
 
-    &__sidebar {
-      border-right: 0;
-      padding: 0 0 1.25rem;
+      &::picker(select) {
+        appearance: base-select;
+        max-height: min(20rem, 55svh);
+        overflow-y: auto;
+        margin-top: .4rem;
+        padding: .3rem;
+        border: 1.5px solid var(--color-black);
+        border-radius: .5rem;
+        background: var(--color-white);
+        color: var(--color-black);
+        box-shadow: 0 4px 10px rgba(18, 16, 16, .12);
+        font-family: var(--font-main);
+        font-size: .85rem;
+      }
 
-      border-bottom: 1px solid var(--color-black);
-    }
+      &::picker-icon {
+        color: var(--color-black);
+        font-size: .85rem;
+      }
 
-    &__intro {
-      p {
-        margin-top: 0.75rem;
+      &:open::picker-icon {
+        transform: rotate(180deg);
+      }
+
+      option {
+        padding: .65rem;
+        border-radius: .25rem;
+        font-weight: var(--font-regular);
+        white-space: normal;
+        cursor: pointer;
+
+        &:hover,
+        &:focus-visible,
+        &:checked {
+          background: #eeeeee;
+        }
+
+        &::checkmark {
+          display: none;
+        }
       }
     }
+  }
 
-    &__workspace {
-      gap: 1.5rem;
+  #artwork-reactivity { display: grid; gap: .65rem; }
+  &__export-wrap { position: relative; }
+  &__export-menu {
+    position: absolute;
+    top: calc(100% + .4rem);
+    right: 0;
+    z-index: 20;
+    width: 15rem;
+    max-width: calc(100vw - 2rem);
+    padding: .3rem;
+    border: 1.5px solid var(--color-black);
+    border-radius: .5rem;
+    background: var(--color-white);
+    button {
+      display: block;
+      width: 100%;
+      padding: .65rem;
+      border: 0;
+      border-radius: .25rem;
+      background: transparent;
+      text-align: left;
+      &:hover, &:focus-visible { background: #eeeeee; }
+      &:disabled { opacity: .4; cursor: not-allowed; background: transparent; }
     }
+  }
+  [hidden] { display: none; }
+}
 
-    &__toolbar {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
+// MUSIC ARCHIVE — GALERÍA DE CARTELES
+.music-archive {
+  flex: 1;
+  padding: clamp(2rem, 5vw, 4.5rem) 1.5rem 1.5rem;
+  h1 { font-size: 1.15rem; line-height: 1.2; }
+  &__status { font-size: .82rem; margin-top: .5rem; }
+  &__status:empty { display: none; }
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: .55rem;
+  }
+  &__item {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: 210 / 297;
+    padding: 0;
+    border: 1px solid var(--color-black);
+    background: #faf8f3;
+    overflow: hidden;
+    img { width: 100%; height: 100%; object-fit: contain; }
+    &:focus-visible { outline: 2px solid var(--color-black); outline-offset: 3px; }
+  }
+  &__dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    &:modal { width: min(34rem, calc((100svh - 3rem) * 210 / 297), calc(100vw - 7rem)); }
+    height: fit-content;
+    max-width: none;
+    max-height: calc(100svh - 2rem);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    &::backdrop { background: rgba(18,16,16,.68); }
+  }
+  &__controls {
+    position: absolute;
+    right: calc(100% + .65rem);
+    top: 0;
+    display: grid;
+    gap: .5rem;
+    [hidden] { display: none; }
+  }
+  &__viewer {
+    background: var(--color-white);
+    > p { padding: .6rem; font-size: .8rem; }
+  }
+  &__dialog &__viewer iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 210 / 297;
+    border: 0;
+  }
+  &__playback-status {
+    position: absolute;
+    top: calc(100% + .35rem);
+    width: 100%;
+    padding: .4rem;
+    color: var(--color-black);
+    background: var(--color-white);
+    font-size: .75rem;
+    &[hidden] { display: none; }
+  }
+  &__static { width: 100%; height: auto; }
+}
 
-    &__actions,
-    &__layouts {
-      gap: 0.5rem;
-    }
+// VISOR DE ARCHIVE: SOLO EL CARTEL, SIN CONTROLES DE EDICIÓN
+body.archive-playback {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #faf8f3;
 
-    &__button {
-      font-size: 0.9rem;
-      padding-inline: 0.65rem;
-    }
+  > .header, > .footer, > dialog { display: none; }
 
-    &__button--icon {
-      padding: 0;
-    }
-
-    &__stage {
-      padding: 3.25rem 0 0;
-    }
-
-    &__poster-wrap {
-      width: min(100%, 29rem);
-    }
-
-    &__zoom-button {
-      top: auto;
-      bottom: calc(100% + 0.5rem);
-      right: 0;
-    }
-
-    &__zoom-inner {
-      width: min(
-        calc(85svh * 210 / 297),
-        calc(100vw - 1rem)
-      );
-    }
-
-    &__zoom-close {
-      right: 0;
-      top: auto;
-      bottom: calc(100% + 0.4rem);
-    }
+  > main.artwork {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    .artwork__sidebar, .artwork__toolbar, .artwork__zoom-button { display: none; }
+    .artwork__workspace { display: block; gap: 0; }
+    .artwork__stage { display: block; padding: 0; }
+    .artwork__poster-wrap { width: 100%; }
+    .artwork__poster { outline: none; box-shadow: none; }
   }
 }
