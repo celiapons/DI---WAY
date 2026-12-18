@@ -32,7 +32,14 @@
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3L21 12L5 21Z"/></svg>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M5 3H10V21H5ZM14 3H19V21H14Z"/></svg>
       </button>
+      <button class="artwork__button artwork__button--icon" id="archive-info" type="button" aria-label="About the composition" aria-controls="archive-description" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><path d="M10.5 9H13.5V20H10.5Z"/></svg>
+      </button>
     </div>
+    <section class="music-archive__description" id="archive-description" aria-labelledby="archive-description-title" hidden>
+      <h2 id="archive-description-title">About the composition</h2>
+      <p id="archive-description-text"></p>
+    </section>
     <div class="music-archive__viewer" id="archive-viewer"></div>
     <p class="music-archive__playback-status" id="archive-playback-status" role="status" hidden></p>
   </dialog>

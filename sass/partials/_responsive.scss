@@ -1123,3 +1123,103 @@
     &__viewer iframe { height: min(86svh, calc(min((100svh - 10rem) * 210 / 297, 100vw - 2rem) * 297 / 210 + 5.5rem)); }
   }
 }
+// HOME — ESPÉCIMEN RESPONSIVE
+@media (max-width: 700px) {
+  .home-content {
+    --home-gutter: 1rem;
+    --home-copy: .9rem;
+    --home-heading: clamp(1.6rem, 5.6vw, 2.4rem);
+  }
+
+  .home { height: min(75svh, 120vw); }
+  .home-player { padding-block: .4rem; }
+  .home-marquee {
+    padding-block: 5vw;
+    &__group {
+      gap: 7vw;
+      padding-right: 7vw;
+      .home-glyph { width: 41vw; }
+    }
+  }
+
+  .home-about {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-block: 1.5rem 1.5rem;
+    h2 { font-size: var(--home-heading); margin-bottom: .85rem; }
+    p { font-size: var(--home-copy); line-height: 1.24; }
+    &__project p { max-width: 100%; }
+    &__language {
+      margin-top: 0;
+      margin-left: 0;
+      h2 { text-align: left; white-space: normal; max-width: 100%; }
+      > div { width: 100%; }
+    }
+  }
+
+  .home-photo {
+    aspect-ratio: auto;
+    > img { aspect-ratio: 4 / 3; }
+  }
+
+  .home-caption {
+    padding: 0 .8rem .7rem;
+    h3 { text-align: left; }
+    &--sound, &--motion, &--played {
+      position: static; width: 100%;
+      p { margin-inline: .5rem; }
+    }
+  }
+
+  .home-notation {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+    margin: 1rem 1rem 0;
+    &__score button { padding: .6rem; }
+    &__glyphs { margin-top: 0; gap: 1rem; }
+  }
+
+  .home-keyboard {
+    padding: 1.5rem .85rem 2rem;
+    &__caption { position: static; width: 100%; margin-bottom: 1rem; }
+    &__board { gap: .6vw; padding: 1vw; }
+    &__row { gap: .6vw; }
+    &__key { height: 5.7vw; font-size: clamp(.37rem, 1.5vw, .7rem); }
+    &__key--function { height: 4.5vw; }
+    &__pop { width: 12vw; }
+  }
+
+  .home-structure {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .75rem;
+    padding: 1rem 1rem 1.5rem;
+    &__grid { margin: 0 auto; width: min(100%, 20rem); }
+    &__modular, &__axes { margin: 0; }
+    &__modular { padding: 0 .8rem .7rem 0; }
+    &__axes { padding: .7rem 0 0 .8rem; }
+  }
+
+  .home-axes {
+    gap: .6rem;
+    margin: 0 1rem 2rem;
+    &__card { padding: .6rem; aspect-ratio: 1 / 1.15; }
+    &__card--wide { aspect-ratio: 1.7; }
+    &__control { align-items: flex-start; flex-direction: column; gap: 0; font-size: .9rem; }
+    &__preview .home-glyph { width: 86%; max-height: 32vw; }
+    &__card--wide &__preview .home-glyph { max-height: 30vw; }
+  }
+
+  .home-ending {
+    aspect-ratio: auto;
+    > img { aspect-ratio: 4 / 3; }
+    h2 { top: 5%; font-size: 7.3vw; width: 82%; padding: 0 0 1vw 2vw; }
+    p { position: static; width: auto; padding: .7rem 0 0 1rem; font-size: 1rem; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-marquee__belt { animation: none; }
+}

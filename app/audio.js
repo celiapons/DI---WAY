@@ -201,11 +201,11 @@ function getDrumSample(note, duration) {
 
 // PREPARAR EVENTOS MUSICALES
 
-async function prepareEvents(tracks, secondsPerBeat) {
+async function prepareEvents(tracks, secondsPerBeat, endBeat) {
 
   const events = tracks.flatMap(track =>
 
-    getTrackPlaybackEvents(track).map(event => {
+    getTrackPlaybackEvents(track, endBeat).map(event => {
 
       const duration =
         getNoteDurationBeats(event.note) *
@@ -270,11 +270,12 @@ export function createAudioPlayer() {
 
   // PREPARAR SONIDOS
 
-  function prepare(tracks, secondsPerBeat) {
+  function prepare(tracks, secondsPerBeat, endBeat) {
 
     return prepareEvents(
       tracks,
-      secondsPerBeat
+      secondsPerBeat,
+      endBeat
     );
   }
 

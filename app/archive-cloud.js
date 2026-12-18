@@ -65,3 +65,17 @@ export async function getPublicArtwork(id) {
   }
   return {...data, repeatFromBeat:data.repeat_from_beat, media};
 }
+// El reproductor Home solo necesita la música, no las imágenes del cartel.
+export async function listPublicMusic() {
+  const db = await client();
+  const {data, error} = await db.from(table).select("id,title,author,created_at").order("created_at", {ascending:false}).limit(100);
+  if (error) throw error;
+  return data.map(record => ({...record, created: Date.parse(record.created_at), online: true}));
+}
+
+export async function getPublicMusic(id) {
+  const db = await client();
+  const {data, error} = await db.from(table).select("id,title,author,project,query,repeat_from_beat").eq("id", id).single();
+  if (error) throw error;
+  return {...data, repeatFromBeat:data.repeat_from_beat};
+}

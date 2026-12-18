@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icons/logo_di_way.svg">
   <link rel="stylesheet" href="assets/css/main.css">
 
-  <script src="app/app.js" defer></script>
+  <script type="module" src="app/app.js"></script>
 </head>
 
 <body class="home-page">
@@ -28,7 +28,8 @@
 
   </header>
 
- <main class="home">
+ <main class="home-content">
+  <section class="home">
 
   <h1 class="home__title" aria-label="DI-WAY">
     <span class="home__top" aria-hidden="true">DI</span>
@@ -45,6 +46,117 @@
       height="1248"
     >
   </div>
+
+  </section>
+
+  <section class="home-player" aria-label="Music Archive player">
+    <div class="home-player__controls">
+      <button id="home-previous" type="button" aria-label="Previous composition" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h3v14H4zm16 0L8 12l12 7z"/></svg></button>
+      <button id="home-play" type="button" aria-label="Play" disabled><svg class="home-player__play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l15 9-15 9z"/></svg><svg class="home-player__pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+      <button id="home-next" type="button" aria-label="Next composition" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h3v14h-3zM4 5l12 7-12 7z"/></svg></button>
+    </div>
+    <p id="home-song" class="home-player__song" aria-live="polite">Loading Music Archive…</p>
+  </section>
+
+  <div class="home-marquee" id="home-marquee" aria-hidden="true">
+    <div class="home-marquee__belt" id="home-marquee-belt"></div>
+  </div>
+
+  <section class="home-about" aria-labelledby="project-heading">
+    <article class="home-about__project">
+      <h2 id="project-heading">The DI — WAY Project</h2>
+      <p>DI-WAY emerges from the need to establish a dialogue between graphic and sound expression, exploring new ways of understanding typography beyond its conventional communicative function.</p>
+      <p>Conceived as an experimental variable typeface, the project introduces a new language in which musical and graphic composition become interconnected creative processes. Through a system of glyphs that represent musical notes and respond to different sound parameters, DI-WAY transforms typography into a dynamic instrument capable of adapting to both musical and visual expression.</p>
+    </article>
+    <article class="home-about__language">
+      <h2>A new language for composition</h2>
+      <div>
+        <p>Through its three variable axes — Roundness, Stroke and Expansion — each glyph acquires a dynamic character, adapting its morphology to the properties of a musical composition.</p>
+        <p>This typographic system is brought to life through an interactive digital platform that allows users to compose music, experiment with its visual representation and generate reactive graphic compositions in real time.</p>
+        <p>DI-WAY becomes a space for experimentation, where musicians, designers and creative individuals can explore the possibilities of a shared language, blurring the boundaries between listening, composing and designing.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="home-specimen" aria-label="DI-WAY type specimen">
+    <figure class="home-photo home-photo--sound">
+      <img src="assets/img/home/home_09.jpg" alt="DI-WAY in a music studio" loading="lazy">
+      <figcaption class="home-caption home-caption--sound">
+        <h3>01. From sound to form</h3>
+        <p>DI-WAY is an experimental variable typeface designed for musical composition. Each glyph represents a musical note, establishing a typographic system in which graphic forms become the building blocks of music.</p>
+      </figcaption>
+    </figure>
+
+    <div class="home-notation">
+      <div class="home-notation__score">
+        <div id="home-score" class="home-notation__staff" aria-label="Ascending C major scale"></div>
+        <button id="home-score-play" type="button">Play</button>
+      </div>
+      <div id="home-glyphs" class="home-notation__glyphs" aria-label="Musical and percussion glyphs"></div>
+    </div>
+
+    <div class="home-keyboard">
+      <div class="home-caption home-caption--dark home-keyboard__caption">
+        <h3>Keyboard notation</h3>
+        <p>DI-WAY follows the American musical notation system, assigning letters A–G to musical notes and numbers 1–5 to percussion sounds, allowing composition directly through the keyboard.</p>
+      </div>
+      <div id="home-keyboard" class="home-keyboard__board" aria-label="Interactive keyboard notation"></div>
+    </div>
+
+    <figure class="home-photo home-photo--motion">
+      <img src="assets/img/home/home_10.jpg" alt="A musician working with the DI-WAY Artwork Tool" loading="lazy">
+      <figcaption class="home-caption home-caption--motion">
+        <h3>02. A typeface in motion</h3>
+        <p>Beyond static letterforms, DI-WAY responds to the intensity and duration of sound. Its variable architecture allows each glyph to evolve, shifting between geometric and rounded forms, solid shapes and outlined structures.</p>
+      </figcaption>
+      <div class="home-caption home-caption--played">
+        <h3>03. Designed to be played</h3>
+        <p>Rather than being written, DI-WAY is designed to be played. It establishes a direct relationship between musical composition and graphic creation, turning sound into a visual language.</p>
+      </div>
+    </figure>
+
+    <section class="home-structure" aria-label="Typeface construction">
+      <div class="home-structure__grid">
+        <svg viewBox="0 0 720 720" role="img" aria-label="Five by five modular construction of a DI-WAY glyph">
+          <rect x="60" y="60" width="600" height="600" fill="#f0f0f0"/>
+          <text class="home-structure__shape" x="60" y="660" font-size="1000" fill="#606060">A</text>
+          <path d="M60 60H660V660H60Z M180 60V660 M300 60V660 M420 60V660 M540 60V660 M60 180H660 M60 300H660 M60 420H660 M60 540H660" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/>
+          <path d="M60 680V695 M660 680V695 M60 688H660 M25 60H40 M25 660H40 M32 60V660" stroke="currentColor" fill="none" stroke-width="2"/>
+          <text x="360" y="713" text-anchor="middle" font-size="23">5 modules</text>
+          <text transform="translate(20 360) rotate(-90)" text-anchor="middle" font-size="23">5 modules</text>
+        </svg>
+      </div>
+      <article class="home-caption home-caption--dark home-structure__modular">
+        <h3>A modular system</h3>
+        <p>DI-WAY is built upon a modular system of 5 × 5 blocks, establishing a common structural foundation for the entire typeface. Each glyph is constructed through a different arrangement of these modules, creating a distinctive visual identity for each musical note while maintaining a coherent graphic language. This geometric framework allows the forms to evolve and adapt without losing their structural consistency.</p>
+      </article>
+      <article class="home-caption home-caption--dark home-structure__axes">
+        <h3>Three variable axes</h3>
+        <p>The typeface incorporates three variable axes — Expansion, Stroke and Roundness — that establish a direct relationship between sound and graphic form. Expansion controls the horizontal extension of each glyph according to the duration of a musical note, while Stroke and Roundness respond dynamically to the sound intensity of each instrumental track. Through these variations, the typeface becomes a reactive visual system that continuously transforms its appearance according to the musical composition.</p>
+      </article>
+    </section>
+
+    <div class="home-axes" aria-label="Interactive variable font axes">
+      <div class="home-axes__card" data-axis="ROND">
+        <div class="home-axes__control"><label for="home-round">Roundness</label><input id="home-round" type="range" min="0" max="1000" step="1" value="550"></div>
+        <div class="home-axes__preview" data-axis-preview></div>
+      </div>
+      <div class="home-axes__card" data-axis="TRZO">
+        <div class="home-axes__control"><label for="home-stroke">Stroke</label><input id="home-stroke" type="range" min="0" max="1000" step="1" value="1000"></div>
+        <div class="home-axes__preview" data-axis-preview></div>
+      </div>
+      <div class="home-axes__card home-axes__card--wide" data-axis="EXPN">
+        <div class="home-axes__control"><label for="home-expansion">Expansion</label><input id="home-expansion" type="range" min="0" max="1000" step="1" value="400"></div>
+        <div class="home-axes__preview" data-axis-preview></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-ending" aria-label="Compose freely. Create differently.">
+    <img src="assets/img/home/home_11.jpg" alt="DI-WAY on a mobile device" loading="lazy">
+    <h2>Compose freely<br>Create differently</h2>
+    <p>Explore the possibilities of a language that brings music and design together. Every composition is an opportunity to create something unique.</p>
+  </section>
 
 </main>
 

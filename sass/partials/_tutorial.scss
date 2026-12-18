@@ -1,0 +1,41 @@
+// DI-WAY — guided tour
+.driver-popover.diway-tour {
+  box-sizing: border-box;
+  width: min(365px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 14px 17px 15px;
+  border: 1px solid #121010;
+  border-radius: 0;
+  background: #fff;
+  color: #121010;
+  font-family: inherit;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  .driver-popover-title { order: 1; font: inherit; font-size: 23px; font-weight: 700; line-height: 1.05; margin: 20px 0 7px; padding: 0; }
+  .driver-popover-description { order: 2; font: inherit; font-size: 14px; line-height: 1.4; margin: 0; }
+  .driver-popover-footer { order: 3; margin-top: 20px; display: flex; justify-content: flex-end; }
+  .driver-popover-progress-text { position: absolute; top: 12px; left: 17px; font: inherit; font-size: 12px; color: #121010; }
+  .driver-popover-close-btn { top: 7px; right: 10px; color: #121010; font-size: 19px; }
+  .driver-popover-navigation-btns { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .driver-popover-navigation-btns button { font: inherit; font-size: 13px; text-shadow: none; border: 0; border-radius: 3px; padding: 10px 12px; background: transparent; color: #121010; cursor: pointer; }
+  .driver-popover-navigation-btns .driver-popover-next-btn { background: #121010; color: #fff; }
+  .driver-popover-navigation-btns .diway-tour-skip { margin-right: auto; margin-left: 0; padding: 10px 12px; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; white-space: nowrap; }
+  .driver-popover-navigation-btns button:focus-visible { outline: 2px solid #777; outline-offset: 2px; }
+  .driver-popover-navigation-btns .diway-tour-skip,
+  .driver-popover-navigation-btns .diway-tour-skip:hover,
+  .driver-popover-navigation-btns .diway-tour-skip:focus,
+  .driver-popover-navigation-btns .diway-tour-skip:focus-visible,
+  .driver-popover-navigation-btns .diway-tour-skip:active {
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: #121010;
+  }
+  .driver-popover-navigation-btns .diway-tour-skip:focus-visible {
+    text-decoration: underline;
+  }
+  .driver-popover-arrow { border-width: 7px; }
+}
+.diway-tour-help { font: inherit; font-weight: 700; cursor: pointer; }

@@ -354,7 +354,7 @@ function updateNotePosition(element, note, beat = note.beat) {
 export function renderNotes(
   staff,
   track,
-  { editable = false, selectedIndex = -1 } = {}
+  { editable = false, selectedIndex = -1, selectedIndices = new Set([selectedIndex]) } = {}
 ) {
 
   let layer = staff.querySelector(".diway-notes");
@@ -454,7 +454,7 @@ export function renderNotes(
 
       element.setAttribute(
         "aria-pressed",
-        String(index === selectedIndex)
+        String(selectedIndices.has(index))
       );
     }
 
@@ -488,6 +488,7 @@ export function createNoteEditor({
 
   let track = null;
   let selectedIndex = -1;
+  const selectedIndices = new Set();
   let insertionBeat = null;
 
   let drag = null;
@@ -522,6 +523,10 @@ export function createNoteEditor({
   }
 
 
+  function getSelectedNotes() {
+    return track ? [...selectedIndices].map(index => getNotes(track)[index]).filter(Boolean) : [];
+  }
+
   // MODIFICADORES
 
   function updateModifiers() {
@@ -539,7 +544,7 @@ export function createNoteEditor({
 
       button.setAttribute(
         "aria-pressed",
-        String(available && note.accidental === modifier)
+        String(available && getSelectedNotes().every(item => item.accidental === modifier))
       );
 
       renderGlyph(glyph, available ? note.key : "C");
@@ -550,8 +555,9 @@ export function createNoteEditor({
   // SLIDER DE DURACIÓN
 
   function updateDurationControl() {
-    const note = getSelectedNote();
-    const fixed = Boolean(note && !canExpand(note.key));
+    const selected = getSelectedNotes();
+    const note = selected.find(item => canExpand(item.key)) || selected[0];
+    const fixed = selected.length > 0 && selected.every(item => !canExpand(item.key));
 
     durationInput.disabled = !track || fixed;
 
@@ -590,13 +596,15 @@ export function createNoteEditor({
 
     const visible = getVisibleNotes(track);
 
-    if (!visible.some(({ index }) => index === selectedIndex)) {
-      selectedIndex = -1;
+    const valid = new Set(visible.map(({ index }) => index));
+    for (const index of selectedIndices) {
+      if (!valid.has(index)) selectedIndices.delete(index);
     }
+    if (!selectedIndices.has(selectedIndex)) selectedIndex = [...selectedIndices].at(-1) ?? -1;
 
     renderNotes(staff, track, {
       editable: true,
-      selectedIndex
+      selectedIndex, selectedIndices
     });
 
     updateControls();
@@ -605,14 +613,19 @@ export function createNoteEditor({
 
   // SELECCIONAR NOTAS
 
-  function selectNote(index) {
-    selectedIndex = index;
+  function selectNote(index, toggle = false, preserve = false) {
+    if (!toggle && !preserve) selectedIndices.clear();
+    if (index >= 0) {
+      if (toggle && selectedIndices.has(index)) selectedIndices.delete(index);
+      else selectedIndices.add(index);
+    }
+    selectedIndex = selectedIndices.has(index) ? index : [...selectedIndices].at(-1) ?? -1;
 
     staff.querySelectorAll("[data-note-index]")
       .forEach(element => {
         element.setAttribute(
           "aria-pressed",
-          String(Number(element.dataset.noteIndex) === index)
+          String(selectedIndices.has(Number(element.dataset.noteIndex)))
         );
       });
 
@@ -681,6 +694,8 @@ export function createNoteEditor({
     notes.push(note);
 
     selectedIndex = notes.length - 1;
+    selectedIndices.clear();
+    selectedIndices.add(selectedIndex);
     insertionBeat = getNoteEnd(note);
 
     commitChanges();
@@ -719,10 +734,10 @@ export function createNoteEditor({
 
     if (!note) return;
 
-    insertionBeat = note.beat;
+    insertionBeat = Math.min(...getSelectedNotes().map(item => item.beat));
 
-    getNotes(track).splice(selectedIndex, 1);
-
+    [...selectedIndices].sort((a,b) => b-a).forEach(index => getNotes(track).splice(index, 1));
+    selectedIndices.clear();
     selectedIndex = -1;
 
     commitChanges();
@@ -737,8 +752,9 @@ export function createNoteEditor({
 
     if (!note || track.instrument === "Drums") return;
 
-    note.accidental =
-      note.accidental === modifier ? 0 : modifier;
+    const selected = getSelectedNotes();
+    const value = selected.every(item => item.accidental === modifier) ? 0 : modifier;
+    selected.forEach(item => { item.accidental = value; });
 
     commitChanges();
   }
@@ -770,13 +786,11 @@ export function createNoteEditor({
       return;
     }
 
-    if (!canExpand(note.key)) return;
-
-    note.duration = duration;
-
-    ensureScoreLength(getNoteEnd(note));
-
-    insertionBeat = getNoteEnd(note);
+    const expandable = getSelectedNotes().filter(item => canExpand(item.key));
+    if (!expandable.length) return;
+    expandable.forEach(item => { item.duration = duration; });
+    insertionBeat = Math.max(...getSelectedNotes().map(getNoteEnd));
+    ensureScoreLength(insertionBeat);
 
     commitChanges();
   });
@@ -789,12 +803,13 @@ export function createNoteEditor({
 
     const pointerBeat = getBeatFromPointer(drag.clientX);
 
-    drag.note.beat = clampBeat(
-      pointerBeat - drag.offset,
-      drag.note
-    );
-
-    updateNotePosition(drag.element, drag.note);
+    const delta = clamp(pointerBeat - drag.offset - drag.originalBeat,
+      -Math.min(...drag.group.map(item => item.beat)),
+      Math.max(0, totalBeats - Math.max(...drag.group.map(item => item.beat + getNoteDurationBeats(item.note)))));
+    drag.group.forEach(item => {
+      item.note.beat = item.beat + delta;
+      if (item.element) updateNotePosition(item.element, item.note);
+    });
   }
 
 
@@ -853,7 +868,14 @@ export function createNoteEditor({
 
     event.preventDefault();
 
-    selectNote(Number(element.dataset.noteIndex));
+    const index = Number(element.dataset.noteIndex);
+    if (event.shiftKey) {
+      selectNote(index, true);
+      focusScore();
+      return;
+    }
+    const preserve = selectedIndices.has(index);
+    selectNote(index, false, preserve);
 
     const note = getSelectedNote();
 
@@ -864,6 +886,12 @@ export function createNoteEditor({
       element,
       note,
       originalBeat: note.beat,
+      collapseOnClick: preserve && selectedIndices.size > 1,
+      index,
+      group: [...selectedIndices].map(i => ({
+        note: getNotes(track)[i], beat: getNotes(track)[i].beat,
+        element: staff.querySelector(`[data-note-index="${i}"]`)
+      })),
       startX: event.clientX,
       clientX: event.clientX,
       offset: getBeatFromPointer(event.clientX) - note.beat,
@@ -888,7 +916,7 @@ export function createNoteEditor({
 
       drag.moved = true;
 
-      drag.element.classList.add("is-dragging");
+      drag.group.forEach(item => item.element?.classList.add("is-dragging"));
 
       dragFrame = requestAnimationFrame(animateDrag);
     }
@@ -909,22 +937,22 @@ export function createNoteEditor({
     cancelAnimationFrame(dragFrame);
     dragFrame = 0;
 
-    currentDrag.element.classList.remove("is-dragging");
+    currentDrag.group.forEach(item => item.element?.classList.remove("is-dragging"));
 
     if (staff.hasPointerCapture(currentDrag.pointerId)) {
       staff.releasePointerCapture(currentDrag.pointerId);
     }
 
     if (cancelled) {
-      currentDrag.note.beat = currentDrag.originalBeat;
+      currentDrag.group.forEach(item => { item.note.beat = item.beat; });
       refresh();
 
     } else if (currentDrag.moved) {
-      ensureScoreLength(getNoteEnd(currentDrag.note));
-
-      insertionBeat = getNoteEnd(currentDrag.note);
-
+      insertionBeat = Math.max(...currentDrag.group.map(item => getNoteEnd(item.note)));
+      ensureScoreLength(insertionBeat);
       commitChanges();
+    } else if (currentDrag.collapseOnClick) {
+      selectNote(currentDrag.index);
     }
   }
 
@@ -957,7 +985,7 @@ export function createNoteEditor({
     if (element) {
       onActivate(track);
 
-      selectNote(Number(element.dataset.noteIndex));
+      selectNote(Number(element.dataset.noteIndex), event.shiftKey);
 
       focusScore();
     }
@@ -1010,6 +1038,7 @@ export function createNoteEditor({
 
   function open(currentTrack) {
     track = currentTrack;
+    selectedIndices.clear();
     selectedIndex = -1;
     insertionBeat = null;
 
@@ -1020,6 +1049,7 @@ export function createNoteEditor({
     finishDrag(true);
 
     track = null;
+    selectedIndices.clear();
     selectedIndex = -1;
     insertionBeat = null;
 

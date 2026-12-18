@@ -7,6 +7,19 @@ const viewer = document.querySelector("#archive-viewer");
 const close = document.querySelector("#archive-close");
 const play = document.querySelector("#archive-play");
 const playbackStatus = document.querySelector("#archive-playback-status");
+const info = document.querySelector("#archive-info");
+const description = document.querySelector("#archive-description");
+const descriptionText = document.querySelector("#archive-description-text");
+function resetDescription() {
+  info.hidden = true;
+  info.setAttribute("aria-expanded", "false");
+  description.hidden = true;
+  descriptionText.textContent = "";
+}
+info.addEventListener("click", () => {
+  description.hidden = !description.hidden;
+  info.setAttribute("aria-expanded", String(!description.hidden));
+});
 let playbackObserver = null;
 const urls = new Set();
 let frame = null;
@@ -84,12 +97,18 @@ async function openArtwork(summary, button) {
   const request = ++revision;
   opener = button;
   resetPlaybackControls();
+  resetDescription();
   viewer.textContent = "Loading artwork…";
   dialog.showModal();
   document.body.classList.add("is-locked");
   try {
     const record = summary.online ? await getPublicArtwork(summary.id) : summary;
     if (request !== revision || !dialog.open) return;
+    const text = record.project?.description;
+    if (typeof text === "string" && text.trim()) {
+      descriptionText.textContent = text.trim();
+      info.hidden = false;
+    }
     if (!record.project || !record.design || typeof record.query !== "string") {
       const image = new Image();
       image.className = "music-archive__static";
@@ -121,6 +140,7 @@ dialog.addEventListener("click", event => { if (event.target === dialog) dialog.
 dialog.addEventListener("close", () => {
   revision++;
   resetPlaybackControls();
+  resetDescription();
   // Destruir el iframe detiene su AudioContext y su animación.
   frame?.remove(); frame = null; viewer.replaceChildren();
   document.body.classList.remove("is-locked");

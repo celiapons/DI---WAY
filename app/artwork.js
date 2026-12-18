@@ -908,7 +908,8 @@ function init(data) {
       if (request !== requestId) return;
       const events = await audio.prepare(tracks, secondsPerBeat);
       if (request !== requestId) return;
-      audio.start(events, beat, secondsPerBeat, { endBeat, repeatFromBeat });
+      // Artwork y Archive: repetir la composición completa desde el primer compás.
+      audio.start(events, beat, secondsPerBeat, { endBeat, repeatFromBeat: 0 });
       isLoading = false;
       isPlaying = true;
       if (media?.type === "video") media.element.play().catch(() => {});
