@@ -1,6 +1,6 @@
 // Configuración pública de Supabase. Nunca usar service_role ni una secret key.
-const SUPABASE_URL = "";
-const SUPABASE_PUBLIC_KEY = "";
+const SUPABASE_URL = "https://gjmpwferqauzuxeviook.supabase.co";
+const SUPABASE_PUBLIC_KEY = "sb_publishable_2ZmnZqpuV1jyc7A7SZZN3Q_J15o5EjK";
 export const archiveOnline = Boolean(SUPABASE_URL && SUPABASE_PUBLIC_KEY);
 let clientPromise;
 async function client() {
