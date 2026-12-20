@@ -1,4 +1,5 @@
 // Configuración pública de Supabase. Nunca usar service_role ni una secret key.
+import { getCaptchaToken } from "./turnstile.js";
 const SUPABASE_URL = "https://gjmpwferqauzuxeviook.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_2ZmnZqpuV1jyc7A7SZZN3Q_J15o5EjK";
 export const archiveOnline = Boolean(SUPABASE_URL && SUPABASE_PUBLIC_KEY);
@@ -22,7 +23,11 @@ export async function publishRecord(record) {
   let {data: {session}, error} = await db.auth.getSession();
   if (error) throw error;
   if (!session) {
-    const result = await db.auth.signInAnonymously();
+    const captchaToken = await getCaptchaToken();
+
+const result = await db.auth.signInAnonymously({
+  options: { captchaToken }
+});
     if (result.error) throw result.error;
     session = result.data.session;
   }
