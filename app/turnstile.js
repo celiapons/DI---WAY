@@ -1,12 +1,8 @@
-/ DI-WAY — comprobación de seguridad para nuevas sesiones anónimas.
-// Pega aquí solamente la Site key pública de Cloudflare.
 const SITE_KEY = "0x4AAAAAAG4uvX-BcUUX4mEj";
 
 let scriptPromise;
 let loadAttempt = 0;
 
-// Cloudflare indica cuándo está lista la API mediante su callback onload.
-// No usar turnstile.ready() con scripts async/defer.
 function loadTurnstile() {
   if (!scriptPromise) {
     scriptPromise = new Promise((resolve, reject) => {
