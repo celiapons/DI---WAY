@@ -22,9 +22,7 @@ export async function publishRecord(record) {
   let {data: {session}, error} = await db.auth.getSession();
   if (error) throw error;
   if (!session) {
-    const { getCaptchaToken } = await import("./turnstile.js");
-    const captchaToken = await getCaptchaToken();
-    const result = await db.auth.signInAnonymously({ options: { captchaToken } });
+    const result = await db.auth.signInAnonymously();
     if (result.error) throw result.error;
     session = result.data.session;
   }
