@@ -1,30 +1,41 @@
-// DI-WAY — comprobación de seguridad para nuevas sesiones anónimas.
+/ DI-WAY — comprobación de seguridad para nuevas sesiones anónimas.
 // Pega aquí solamente la Site key pública de Cloudflare.
 const SITE_KEY = "0x4AAAAAAG4uvX-BcUUX4mEj";
 
 let scriptPromise;
+let loadAttempt = 0;
 
+// Cloudflare indica cuándo está lista la API mediante su callback onload.
+// No usar turnstile.ready() con scripts async/defer.
 function loadTurnstile() {
-  if (window.turnstile) return Promise.resolve(window.turnstile);
   if (!scriptPromise) {
     scriptPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      script.async = true;
-      const fail = () => {
+      const callbackName = "diwayTurnstileLoaded" + (++loadAttempt);
+      let settled = false;
+      const timer = setTimeout(fail, 15000);
+
+      function fail() {
+        if (settled) return;
+        settled = true;
         clearTimeout(timer);
+        delete window[callbackName];
         script.remove();
         reject(new Error("Could not load the security check. Please try again."));
+      }
+
+      window[callbackName] = () => {
+        if (settled) return;
+        if (typeof window.turnstile?.render !== "function") return fail();
+        settled = true;
+        clearTimeout(timer);
+        delete window[callbackName];
+        resolve(window.turnstile);
       };
-      const timer = setTimeout(fail, 15000);
+
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=" + callbackName;
+      script.async = true;
       script.onerror = fail;
-      script.onload = () => {
-        if (!window.turnstile) return fail();
-        window.turnstile.ready(() => {
-          clearTimeout(timer);
-          resolve(window.turnstile);
-        });
-      };
       document.head.append(script);
     }).catch(error => {
       scriptPromise = null;
